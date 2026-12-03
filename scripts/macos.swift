@@ -1,95 +1,210 @@
 import AppKit
 import WebKit
 
-final class WildLinkApp: NSObject, NSApplicationDelegate, WKNavigationDelegate, WKUIDelegate, WKScriptMessageHandler {
-    private var window: NSWindow!
+final class LightPanel: NSPanel {
+    override var canBecomeKey: Bool { true }
+    override var canBecomeMain: Bool { false }
+}
+
+final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate, WKScriptMessageHandler {
+    private var panel: LightPanel!
     private var webView: WKWebView!
+    private var status: NSStatusItem!
+    private var menu: NSMenu!
+    private var pauseItem: NSMenuItem!
+    private var visibilityItem: NSMenuItem!
+    private var pointerTimer: Timer?
+    private var pointerMonitor: Any?
+    private var mouseDown: NSEvent?
+    private var isDragging = false
+    private var showingDialog = false
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        NSApp.setActivationPolicy(.regular)
-        let menu = NSMenu()
-        let appMenuItem = NSMenuItem()
-        menu.addItem(appMenuItem)
-        let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "关于野外来客", action: #selector(showAbout), keyEquivalent: "")
-        appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "退出野外来客", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        appMenuItem.submenu = appMenu
-        let editItem = NSMenuItem()
-        menu.addItem(editItem)
-        let edit = NSMenu(title: "编辑")
-        edit.addItem(withTitle: "撤销", action: Selector(("undo:")), keyEquivalent: "z")
-        edit.addItem(withTitle: "剪切", action: #selector(NSText.cut(_:)), keyEquivalent: "x")
-        edit.addItem(withTitle: "复制", action: #selector(NSText.copy(_:)), keyEquivalent: "c")
-        edit.addItem(withTitle: "粘贴", action: #selector(NSText.paste(_:)), keyEquivalent: "v")
-        edit.addItem(withTitle: "全选", action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
-        editItem.submenu = edit
-        let companionItem = NSMenuItem()
-        menu.addItem(companionItem)
-        let companion = NSMenu(title: "陪伴")
-        let topmost = NSMenuItem(title: "小窗置顶", action: #selector(toggleTopmost(_:)), keyEquivalent: "t")
-        topmost.state = .on
-        companion.addItem(topmost)
-        companion.addItem(withTitle: "打开完整体验", action: #selector(openFullExperience), keyEquivalent: "o")
-        companionItem.submenu = companion
-        NSApp.mainMenu = menu
+        NSApp.setActivationPolicy(.accessory)
+        menu = NSMenu()
+        let title = NSMenuItem(title: "野外来客 · 微光", action: nil, keyEquivalent: "")
+        title.isEnabled = false
+        menu.addItem(title)
+        let provenance = NSMenuItem(title: "当前为模拟旅程 · 非实时信号", action: nil, keyEquivalent: "")
+        provenance.isEnabled = false
+        menu.addItem(provenance)
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "去下一处远方", action: #selector(nextPlace), keyEquivalent: "")
+        let environments = NSMenuItem(title: "让远方换一种颜色", action: nil, keyEquivalent: "")
+        let choices = NSMenu()
+        for (index, label) in ["湿地 · 青", "海洋 · 蓝", "森林 · 绿", "草地 · 金", "黄昏 · 暖白"].enumerated() {
+            let item = NSMenuItem(title: label, action: #selector(selectPlace(_:)), keyEquivalent: "")
+            item.tag = index
+            choices.addItem(item)
+        }
+        environments.submenu = choices
+        menu.addItem(environments)
+        pauseItem = NSMenuItem(title: "安静停留", action: #selector(togglePause), keyEquivalent: "")
+        menu.addItem(pauseItem)
+        visibilityItem = NSMenuItem(title: "暂时收起微光", action: #selector(toggleVisible), keyEquivalent: "")
+        menu.addItem(visibilityItem)
+        menu.addItem(withTitle: "带回屏幕右下角", action: #selector(resetPosition), keyEquivalent: "")
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "这束光来自哪里", action: #selector(showAbout), keyEquivalent: "")
+        menu.addItem(withTitle: "打开艺术小窗", action: #selector(openFullExperience), keyEquivalent: "")
+        menu.addItem(withTitle: "退出微光", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        for item in menu.items where item.action != nil { item.target = self }
+        choices.items.forEach { $0.target = self }
+        menu.items.last?.target = NSApp
+        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        status.button?.image = NSImage(systemSymbolName: "sparkle", accessibilityDescription: "野外来客微光")
+        status.button?.toolTip = "野外来客 · 微光：换色、暂停或退出"
+        status.menu = menu
 
-        window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 430, height: 490), styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
-        window.title = "野外来客 · 给远方留一扇窗"
-        window.minSize = NSSize(width: 340, height: 465)
-        window.level = .floating
-        window.isReleasedWhenClosed = false
-        window.setFrameAutosaveName("WildLinkCompanion")
-        window.center()
+        let mobilePreview = CommandLine.arguments.contains("--mobile-preview")
+        let webPreview = CommandLine.arguments.contains("--web-preview")
+        panel = LightPanel(contentRect: NSRect(x: 0, y: 0, width: mobilePreview ? 320 : webPreview ? 1180 : 410, height: mobilePreview ? 700 : webPreview ? 760 : 330), styleMask: [.borderless, .nonactivatingPanel], backing: .buffered, defer: false)
+        panel.title = "野外来客 · 透明微光"
+        panel.level = .floating
+        panel.isFloatingPanel = true
+        panel.becomesKeyOnlyIfNeeded = true
+        panel.backgroundColor = .clear
+        panel.isOpaque = false
+        panel.hasShadow = false
+        panel.isReleasedWhenClosed = false
+        panel.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        panel.acceptsMouseMovedEvents = true
         let configuration = WKWebViewConfiguration()
+        configuration.userContentController.add(self, name: "wildlinkAction")
         configuration.userContentController.add(self, name: "wildlinkDownload")
-        webView = WKWebView(frame: window.contentView!.bounds, configuration: configuration)
-        webView.autoresizingMask = [.width, .height]
-        webView.navigationDelegate = self
+        webView = WKWebView(frame: panel.contentView!.bounds, configuration: configuration)
         webView.uiDelegate = self
-        window.contentView?.addSubview(webView)
+        webView.navigationDelegate = self
+        webView.autoresizingMask = [.width, .height]
+        webView.setValue(false, forKey: "drawsBackground")
+        webView.underPageBackgroundColor = .clear
+        panel.contentView = webView
         guard let html = Bundle.main.url(forResource: "wildlink-companion", withExtension: "html") else { NSApp.terminate(nil); return }
         var url = URLComponents(url: html, resolvingAgainstBaseURL: false)!
-        url.queryItems = [URLQueryItem(name: "companion", value: "1")]
+        url.queryItems = (mobilePreview || webPreview) ? [] : [URLQueryItem(name: "desktop", value: "1")]
+        if let poseIndex = CommandLine.arguments.firstIndex(of: "--pose"), poseIndex + 1 < CommandLine.arguments.count {
+            url.queryItems?.append(URLQueryItem(name: "still", value: CommandLine.arguments[poseIndex + 1]))
+        }
         webView.loadFileURL(url.url!, allowingReadAccessTo: html.deletingLastPathComponent())
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        resetPosition()
+        panel.orderFrontRegardless()
+        print("WildLink desktop window created: borderless=true, opaque=\(panel.isOpaque), visible=\(panel.isVisible), shadow=\(panel.hasShadow)")
+        fflush(stdout)
+        pointerMonitor = NSEvent.addLocalMonitorForEvents(matching: [.leftMouseDown, .leftMouseUp]) { [weak self] event in
+            if event.window === self?.panel && event.type == .leftMouseDown { self?.mouseDown = event }
+            if event.type == .leftMouseUp { self?.isDragging = false }
+            return event
+        }
+        if !mobilePreview && !webPreview { pointerTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { [weak self] _ in self?.updateHitRegion() } }
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(willSleep), name: NSWorkspace.willSleepNotification, object: nil)
+        NSWorkspace.shared.notificationCenter.addObserver(self, selector: #selector(didWake), name: NSWorkspace.didWakeNotification, object: nil)
     }
 
-    @objc private func toggleTopmost(_ sender: NSMenuItem) {
-        let enabled = sender.state != .on
-        window.level = enabled ? .floating : .normal
-        sender.state = enabled ? .on : .off
+    private func script(_ code: String) { webView.evaluateJavaScript(code, completionHandler: nil) }
+    func webView(_ webView: WKWebView, didFinish navigation: WKNavigation!) {
+        guard let diagnosticIndex = CommandLine.arguments.firstIndex(of: "--diagnostics"), diagnosticIndex + 1 < CommandLine.arguments.count else { return }
+        let directory = URL(fileURLWithPath: CommandLine.arguments[diagnosticIndex + 1], isDirectory: true)
+        try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self else { return }
+            self.webView.evaluateJavaScript("JSON.stringify((()=>{const api=window.wildlink;const before=api?.current();api?.choose(1);const ocean=api?.current();const colourSwitch=ocean?.environment.habitat==='ocean'&&ocean.appearance.color==='#72a9df';api?.choose(0);api?.pause();const paused=document.querySelector('#pause').getAttribute('aria-pressed')==='true';api?.pause();return {ready:document.documentElement.dataset.ready,renderer:document.querySelector('#light').dataset.renderer,form:document.querySelector('#light').dataset.form,background:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth,checks:{colourSwitch,paused,controls:document.querySelectorAll('#stops button').length===5},signal:before}})())") { result, error in
+                let state = result as? String ?? "{\"error\":\"renderer did not report ready\"}"
+                try? state.write(to: directory.appendingPathComponent("runtime.json"), atomically: true, encoding: .utf8)
+                print("WildLink renderer: \(state)")
+                if let error { print("Renderer evaluation: \(error.localizedDescription)") }
+                fflush(stdout)
+            }
+            let configuration = WKSnapshotConfiguration()
+            configuration.rect = self.webView.bounds
+            self.webView.takeSnapshot(with: configuration) { image, error in
+                if let image, let data = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data), let png = bitmap.representation(using: .png, properties: [:]) {
+                    try? png.write(to: directory.appendingPathComponent("desktop-light.png"))
+                    print("Native light snapshot exported")
+                } else { print("Native snapshot: \(error?.localizedDescription ?? "unavailable")") }
+                fflush(stdout)
+            }
+        }
     }
-
+    @objc private func nextPlace() { script("window.wildlink?.next()") }
+    @objc private func selectPlace(_ sender: NSMenuItem) { script("window.wildlink?.choose(\(sender.tag))") }
+    @objc private func togglePause() { script("window.wildlink?.pause()") }
+    @objc private func resetPosition() {
+        let screen = panel.screen ?? NSScreen.main
+        guard let screen else { return }
+        let frame = screen.visibleFrame
+        panel.setFrameOrigin(NSPoint(x: frame.maxX - panel.frame.width - 20, y: frame.minY + 35))
+        panel.orderFrontRegardless()
+    }
+    @objc private func toggleVisible() {
+        if panel.isVisible {
+            script("window.wildlink?.active(false)")
+            panel.orderOut(nil)
+            visibilityItem.title = "让微光回来"
+        } else {
+            panel.orderFrontRegardless()
+            script("window.wildlink?.active(true)")
+            visibilityItem.title = "暂时收起微光"
+        }
+    }
     @objc private func showAbout() {
-        webView.evaluateJavaScript("document.querySelector('#about-dialog').showModal()", completionHandler: nil)
+        showingDialog = true
+        panel.ignoresMouseEvents = false
+        panel.orderFrontRegardless()
+        script("window.wildlink?.about()")
     }
-
     @objc private func openFullExperience() {
         if let url = Bundle.main.url(forResource: "wildlink-companion", withExtension: "html") { NSWorkspace.shared.open(url) }
     }
+    @objc private func willSleep() { script("window.wildlink?.active(false)") }
+    @objc private func didWake() { if panel.isVisible { script("window.wildlink?.active(true)") } }
+    private func updateHitRegion() {
+        guard panel.isVisible, !showingDialog, !isDragging, NSEvent.pressedMouseButtons & 1 == 0 else { return }
+        let mouse = NSEvent.mouseLocation
+        let x = (mouse.x - panel.frame.midX) / 183
+        let y = (mouse.y - panel.frame.midY) / 108
+        panel.ignoresMouseEvents = x*x + y*y > 1.0
+    }
 
     func userContentController(_ userContentController: WKUserContentController, didReceive message: WKScriptMessage) {
-        guard message.name == "wildlinkDownload", let data = message.body as? [String: Any], let content = data["content"] as? String, let name = data["name"] as? String else { return }
-        let panel = NSSavePanel()
-        panel.nameFieldStringValue = (name as NSString).lastPathComponent
-        panel.canCreateDirectories = true
-        panel.beginSheetModal(for: window) { result in
-            guard result == .OK, let url = panel.url else { return }
-            do { try content.write(to: url, atomically: true, encoding: .utf8) }
-            catch { NSAlert(error: error).runModal() }
+        guard let data = message.body as? [String: Any] else { return }
+        if message.name == "wildlinkAction", let action = data["action"] as? String {
+            if action == "drag", let event = mouseDown {
+                isDragging = true
+                panel.ignoresMouseEvents = false
+                panel.performDrag(with: event)
+                isDragging = false
+                mouseDown = nil
+            } else if action == "menu" {
+                status.button?.performClick(nil)
+            } else if action == "pauseChanged", let paused = data["paused"] as? Bool {
+                pauseItem.state = paused ? .on : .off
+            } else if action == "dialogClosed" {
+                showingDialog = false
+            }
+        } else if message.name == "wildlinkDownload", let content = data["content"] as? String, let name = data["name"] as? String {
+            let save = NSSavePanel()
+            save.nameFieldStringValue = (name as NSString).lastPathComponent
+            NSApp.activate(ignoringOtherApps: true)
+            save.beginSheetModal(for: panel) { result in
+                guard result == .OK, let url = save.url else { return }
+                do { try content.write(to: url, atomically: true, encoding: .utf8) }
+                catch { NSAlert(error: error).runModal() }
+            }
         }
     }
 
     func webView(_ webView: WKWebView, runOpenPanelWith parameters: WKOpenPanelParameters, initiatedByFrame frame: WKFrameInfo, completionHandler: @escaping ([URL]?) -> Void) {
-        let panel = NSOpenPanel()
-        panel.canChooseDirectories = false
-        panel.allowsMultipleSelection = false
-        panel.beginSheetModal(for: window) { result in completionHandler(result == .OK ? panel.urls : nil) }
+        let open = NSOpenPanel()
+        open.canChooseDirectories = false
+        open.allowsMultipleSelection = false
+        NSApp.activate(ignoringOtherApps: true)
+        open.beginSheetModal(for: panel) { result in completionHandler(result == .OK ? open.urls : nil) }
     }
-
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationWillTerminate(_ notification: Notification) {
+        pointerTimer?.invalidate()
+        if let pointerMonitor { NSEvent.removeMonitor(pointerMonitor) }
+    }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { false }
 }
 
 let app = NSApplication.shared
