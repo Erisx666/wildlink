@@ -3,6 +3,8 @@
 **留一扇窗，给远方的它。**  
 Let a distant animal's journey become part of your everyday life.
 
+**[立即打开 · Play now](https://erisx666.github.io/wildlink/)** · [离线小伙伴](https://erisx666.github.io/wildlink/wildlink-companion.html) · [AI Skill](skills/wildlink/SKILL.md)
+
 野外来客是「遥远又亲密」发起的开源动物旅程创作样本。同一段旅程，可以成为桌边的小动物、屏幕里的一点光，或一张旅程明信片。你也可以把它接到自己的作品上。
 
 ## 我只想玩一下
