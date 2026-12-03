@@ -1,341 +1,194 @@
-import { DEMO, HABITATS, validateJourney, createSignal, readPreferences, preferencesHash } from './engine.js'
+import { DEMO, HABITATS, validateJourney, createSignal } from './engine.js'
+import { createLivingLight } from './light-renderer.js'
 
 const $ = (selector) => document.querySelector(selector)
-const $$ = (selector) => [...document.querySelectorAll(selector)]
+const desktop = document.documentElement.classList.contains('desktop')
+const parameters = new URLSearchParams(location.search)
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
+const notes = {
+  wetland: '水边的一点青，慢慢抵达这里。',
+  ocean: '远方的海，化成身边的一点蓝。',
+  forest: '它经过的绿，静静落在你身边。',
+  grassland: '草地与日光，留下一点温暖。',
+  unknown: '远方暂时没有传来可靠的环境记录。',
+}
+const colors = { wetland: '#73cdb2', ocean: '#72a9df', forest: '#89bc77', grassland: '#e0b878', unknown: '#c4c4b7' }
 let journey = validateJourney(DEMO)
 let usingDemo = true
-let embedded = null
+let index = 0
+let paused = reducedMotion.matches
+let signal
+let channel
+let toastTimer, whisperTimer, touchTimer
+let pointerDown = null
+let moved = false
+let nativeDragging = false
+let light
+
 try {
   const settings = $('#wildlink-settings')
   if (settings) {
-    embedded = JSON.parse(settings.textContent)
-    if (embedded.journey) { journey = validateJourney(embedded.journey); usingDemo = embedded.usingDemo === true }
+    const value = JSON.parse(settings.textContent)
+    journey = validateJourney(value.journey)
+    usingDemo = value.usingDemo === true
+    index = Math.max(0, Math.min(Number.isInteger(value.index) ? value.index : 0, journey.points.length - 1))
   }
-} catch { embedded = null }
-let saved = null
-try { saved = JSON.parse(localStorage.getItem('wildlink-preferences')) } catch { /* Offline/private browsers can disable storage. */ }
-const preferences = readPreferences(location.hash || preferencesHash(embedded?.preferences || saved || { name: '', view: 'pet', quiet: false }))
-let index = 0
-let playing = false
-let timer = null
-let toastTimer = null
-let petTimer = null
-let signal
-let drag = null
-let channel
-try { channel = new BroadcastChannel('wildlink') } catch { /* The DOM event works without cross-tab messaging. */ }
-if (channel) channel.addEventListener('message', (event) => {
-  if (event.data?.type === 'wildlink:request' && signal) channel.postMessage(signal)
-})
-const companionOnly = new URLSearchParams(location.search).get('companion') === '1'
-document.body.classList.toggle('companion-only', companionOnly)
-if (companionOnly) $('#make-open').textContent = '我的小伙伴 ↗'
+} catch { journey = validateJourney(DEMO) }
+try { channel = new BroadcastChannel('wildlink') } catch { /* Local file origins can disable cross-tab messaging. */ }
 
-function toast(message) {
+function toast(text) {
   clearTimeout(toastTimer)
-  $('#toast').textContent = message
+  $('#toast').textContent = text
   $('#toast').classList.add('visible')
-  toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 3500)
+  toastTimer = setTimeout(() => $('#toast').classList.remove('visible'), 4000)
 }
 
-function animalName() { return preferences.name || journey.name }
-
-function persist() {
-  try { localStorage.setItem('wildlink-preferences', JSON.stringify(preferences)) } catch { /* Settings still work in memory. */ }
-  try { history.replaceState(null, '', preferencesHash(preferences)) } catch { /* Some offline browsers disallow history changes. */ }
+function showWhisper(text) {
+  clearTimeout(whisperTimer)
+  clearTimeout(touchTimer)
+  $('#whisper').textContent = text
+  $('#whisper').classList.add('visible')
+  document.documentElement.classList.add('is-touched')
+  whisperTimer = setTimeout(() => $('#whisper').classList.remove('visible'), 5000)
+  touchTimer = setTimeout(() => document.documentElement.classList.remove('is-touched'), 6000)
 }
 
-function download(content, name, type = 'application/json') {
-  if (window.webkit?.messageHandlers?.wildlinkDownload) {
-    window.webkit.messageHandlers.wildlinkDownload.postMessage({ content, name, type })
-    return
-  }
-  const url = URL.createObjectURL(new Blob([content], { type }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = name
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+function publish() {
+  const point = journey.points[index]
+  const habitat = HABITATS[point.habitat]
+  const tint = point.daylight === 'dusk' ? '#e5bd97' : colors[point.habitat]
+  light.setColor(tint)
+  document.documentElement.style.setProperty('--tint', tint)
+  $('#environment').textContent = point.habitat === 'unknown' ? '环境未明' : habitat.label
+  $('#environment-note').textContent = usingDemo ? notes[point.habitat] : point.note || notes[point.habitat]
+  $('#desktop-place').textContent = `远方 · ${point.daylight === 'dusk' ? '黄昏' : habitat.label}`
+  $('#desktop-source').textContent = journey.source.type === 'simulation' ? '模拟旅程' : '历史记录回放'
+  $('#station-number').textContent = `${String(index + 1).padStart(2,'0')} / ${String(journey.points.length).padStart(2,'0')}`
+  $('#source-line').textContent = journey.source.type === 'simulation' ? '原创模拟旅程 · 非实时动物信号' : '历史旅程回放 · 非实时定位'
+  $('#source-title').textContent = `此刻连接：${journey.source.title}`
+  $('#source-description').textContent = journey.source.type === 'simulation'
+    ? '这一版用虚构旅程试验“远方生命的感知”。没有连接实时追踪，没有自动识别地形。你看到的环境与颜色均为示范。'
+    : `正在回放提供者声明的${journey.source.type === 'observation' ? '观察序列，未必来自同一个体' : '个体定位记录'}。环境来自文件标注，本应用未独立核验。没有自动地形识别，没有实时追踪。`
+  $('#source-credit').textContent = `${journey.source.attribution} · ${journey.source.license}`
+  signal = createSignal(journey, index)
+  signal.appearance.color = tint
+  window.dispatchEvent(new CustomEvent('wildlink:signal', { detail: structuredClone(signal) }))
+  channel?.postMessage(signal)
+  for (const button of $('#stops').children) button.setAttribute('aria-pressed', String(Number(button.dataset.index) === index))
 }
 
-function updatePlayback() {
-  clearTimeout(timer)
-  timer = null
-  const active = playing && !preferences.quiet
-  $('#play-toggle').setAttribute('aria-label', active ? '暂停旅程' : index === journey.points.length - 1 ? '重新播放旅程' : '播放旅程')
-  $('#play-toggle').setAttribute('aria-pressed', String(!active))
-  $('#play-icon').textContent = active ? 'Ⅱ' : '▷'
-  $('#quiet-toggle').setAttribute('aria-pressed', String(preferences.quiet))
-  document.body.classList.toggle('is-quiet', preferences.quiet)
-  if (active && !document.hidden && index < journey.points.length - 1) timer = setTimeout(() => moveTo(index + 1), 9000)
+function choose(position) {
+  if (!Number.isInteger(position) || position < 0 || position >= journey.points.length) return
+  index = position
+  publish()
+  light.respond()
+  showWhisper(journey.points[index].daylight === 'dusk' ? '远方的黄昏，也经过了这里。' : notes[journey.points[index].habitat])
 }
-
+function next() { choose((index + 1) % journey.points.length) }
+function setPaused(value) {
+  paused = Boolean(value)
+  light.setPaused(paused)
+  $('#pause').textContent = paused ? '让光继续流动' : '安静停留'
+  $('#pause').setAttribute('aria-pressed', String(paused))
+  window.webkit?.messageHandlers?.wildlinkAction?.postMessage({ action:'pauseChanged', paused })
+}
 function renderStops() {
-  const stops = $('#stops')
-  stops.replaceChildren()
-  journey.points.forEach((point, position) => {
+  $('#stops').replaceChildren()
+  journey.points.forEach((point, i) => {
     const button = document.createElement('button')
-    button.className = 'stop'
-    button.setAttribute('aria-label', `第 ${position + 1} 站：${point.place}`)
-    button.setAttribute('aria-pressed', String(position === index))
+    button.type = 'button'
+    button.dataset.index = String(i)
+    button.setAttribute('aria-label', `第 ${i+1} 站：${point.place}`)
+    button.style.setProperty('--stop-color', point.daylight === 'dusk' ? '#e5bd97' : colors[point.habitat])
     const dot = document.createElement('span')
-    dot.setAttribute('aria-hidden', 'true')
-    button.append(dot, document.createTextNode(journey.points.length > 8 ? String(position + 1) : HABITATS[point.habitat].label))
-    button.addEventListener('click', () => moveTo(position))
-    stops.append(button)
+    dot.setAttribute('aria-hidden','true')
+    button.append(dot, document.createTextNode(journey.points.length > 7 ? String(i+1) : point.daylight === 'dusk' ? '黄昏' : HABITATS[point.habitat].label))
+    button.addEventListener('click', () => choose(i))
+    $('#stops').append(button)
   })
 }
 
-function render() {
-  const point = journey.points[index]
-  const name = animalName()
-  const scene = $('#scene')
-  scene.dataset.habitat = point.habitat
-  scene.dataset.daylight = point.daylight
-  scene.dataset.view = preferences.view
-  const habitat = HABITATS[point.habitat]
-  scene.style.setProperty('--scene-color', habitat.color)
-  $('#pet-name').textContent = name
-  $('#pet-species').textContent = journey.source.type === 'observation' ? `${journey.species} · 群体观察` : `一位${journey.species}朋友`
-  $('#window-animal').textContent = `${name}的旅程`
-  $('#pet').setAttribute('aria-label', `摸摸${name}，也可以按住拖动它`)
-  $('#scene-note').textContent = point.note || habitat.note
-  $('#place-name').textContent = point.place
-  $('#scene-day').textContent = `旅程第 ${index + 1} 站`
-  const dot = document.createElement('span')
-  $('#habitat-tag').replaceChildren(dot, document.createTextNode(habitat.label))
-  $('#postcard-note').textContent = point.note || habitat.note
-  $('#postcard-sign').textContent = `—— 路过这里的${name}`
-  const simulated = journey.source.type === 'simulation'
-  $('#source-badge').textContent = simulated ? '示范旅程 · 非实时定位' : '历史记录回放 · 非实时定位'
-  $('#about-source-title').textContent = `当前：${journey.source.title}`
-  $('#about-source-detail').textContent = simulated
-    ? `${name}是示范角色，路线、环境与文字均为创作示范，不代表一只真实动物的移动。这里没有实时追踪，也没有自动地形识别。`
-    : journey.source.type === 'observation'
-      ? '这是导入的历史观察序列，不代表同一个体的连续移动。环境来自文件标注，本应用未独立核验，也不会根据坐标自动判断地形。许可与授权需要由提供者确认。'
-      : '这是导入的历史个体定位记录。来源类型由提供者声明，环境来自文件标注，本应用未独立核验，也不会根据坐标自动判断地形。许可与授权需要由提供者确认。'
-  const details = $('#source-details')
-  details.replaceChildren()
-  for (const [label, value] of [['许可', journey.source.license], ['署名', journey.source.attribution], ['记录时间', point.timestamp], ['环境依据', point.environmentBasis || '未提供，显示为未知'], ['来源链接', journey.source.url]]) {
-    if (!value) continue
-    const term = document.createElement('dt')
-    const description = document.createElement('dd')
-    term.textContent = label
-    description.textContent = value
-    details.append(term, description)
-  }
-  $('#progress-label').textContent = `${String(index + 1).padStart(2, '0')} / ${String(journey.points.length).padStart(2, '0')}`
-  $('#progress-fill').style.width = `${(index + 1) / journey.points.length * 100}%`
-  $('#next-stop').replaceChildren(document.createTextNode(index === journey.points.length - 1 ? '再走一次 ' : '去下一站 '))
-  const arrow = document.createElement('span')
-  arrow.setAttribute('aria-hidden', 'true')
-  arrow.textContent = index === journey.points.length - 1 ? '↺' : '→'
-  $('#next-stop').append(arrow)
-  $$('.stop').forEach((button, position) => button.setAttribute('aria-pressed', String(position === index)))
-  $$('[data-view]').filter((element) => element.tagName === 'BUTTON').forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.view === preferences.view)))
-  signal = createSignal(journey, index)
-  signal.subject.name = name
-  window.wildlink = Object.freeze({ current: () => structuredClone(signal) })
-  window.dispatchEvent(new CustomEvent('wildlink:signal', { detail: structuredClone(signal) }))
-  channel?.postMessage(signal)
-  updatePlayback()
+try {
+  light = createLivingLight($('#light'), { desktop, reducedMotion: reducedMotion.matches, still: parameters.get('still') })
+  window.wildlink = Object.freeze({ current: () => structuredClone(signal), next, choose, pause: () => setPaused(!paused), active: (value) => light.setActive(Boolean(value)), about: () => $('#about').showModal() })
+  renderStops()
+  publish()
+  setPaused(paused)
+  document.documentElement.dataset.ready = 'true'
+} catch (error) {
+  $('#environment-note').textContent = '这个设备暂时无法显示微光。请换一个浏览器再打开。'
+  console.error('WildLink light renderer:', error)
+  document.documentElement.dataset.ready = 'false'
 }
 
-function moveTo(position) {
-  index = Math.max(0, Math.min(position, journey.points.length - 1))
-  if (index === journey.points.length - 1) playing = false
-  $('#pet-position').style.removeProperty('--pet-x')
-  $('#pet-position').style.removeProperty('--pet-y')
-  render()
-}
-
-function changeView(view) {
-  preferences.view = view
-  persist()
-  render()
-}
-
-function petBird() {
-  clearTimeout(petTimer)
-  const words = ['嗯，我在。', '也分你一点好心情。', '今天也陪你，慢慢来。', '收到你的摸摸啦。']
-  $('#floating-word').textContent = words[Math.floor(Math.random() * words.length)]
-  $('#floating-word').classList.add('visible')
-  $('#pet-position').classList.add('is-petted')
-  petTimer = setTimeout(() => {
-    $('#floating-word').classList.remove('visible')
-    $('#pet-position').classList.remove('is-petted')
-  }, 2200)
-}
-
-$('#next-stop').addEventListener('click', () => {
-  if (index === journey.points.length - 1) { playing = false; moveTo(0) }
-  else moveTo(index + 1)
+channel?.addEventListener('message', ({ data }) => {
+  if (data?.type === 'wildlink:request' && signal) channel.postMessage(signal)
 })
-$('#play-toggle').addEventListener('click', () => {
-  preferences.quiet = false
-  playing = !playing
-  if (playing && index === journey.points.length - 1) index = 0
-  persist()
-  render()
-})
-$('#quiet-toggle').addEventListener('click', () => {
-  preferences.quiet = !preferences.quiet
-  playing = !preferences.quiet
-  if (playing && index === journey.points.length - 1) index = 0
-  persist()
-  render()
-  toast(preferences.quiet ? '好，我们就安静待着。你随时可以带它去下一站。' : '继续慢慢看看远方。')
-})
-document.addEventListener('visibilitychange', () => {
-  document.body.classList.toggle('is-hidden', document.hidden)
-  updatePlayback()
-})
-matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', (event) => {
-  if (event.matches) { playing = false; updatePlayback() }
-})
-$$('.view-switch button').forEach((button) => button.addEventListener('click', () => changeView(button.dataset.view)))
-$$('[data-idea]').forEach((button) => button.addEventListener('click', () => {
-  changeView(button.dataset.idea)
-  $('#companion').scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'center' })
-  const messages = { light: '先试试屏幕里的光。它不会开启家里的灯。', card: '先从一张明信片开始。珠串和织物配色，欢迎继续共创。', pet: '同一段旅程，等你创造下一种陪伴。' }
-  toast(messages[button.dataset.idea])
-}))
-
-$('#pet').addEventListener('click', (event) => { if (!drag?.moved || event.detail === 0) petBird() })
-$('#pet').addEventListener('pointerdown', (event) => {
-  if (event.button !== 0 || event.isPrimary === false) return
-  const pet = $('#pet-position')
-  const style = getComputedStyle(pet)
-  drag = { id: event.pointerId, startX: event.clientX, startY: event.clientY, x: parseFloat(style.getPropertyValue('--pet-x')) || 0, y: parseFloat(style.getPropertyValue('--pet-y')) || 0, moved: false }
-  $('#pet').setPointerCapture(event.pointerId)
-})
-$('#pet').addEventListener('pointermove', (event) => {
-  if (!drag || drag.id !== event.pointerId) return
-  const dx = event.clientX - drag.startX
-  const dy = event.clientY - drag.startY
-  if (Math.hypot(dx, dy) > 5) drag.moved = true
-  if (!drag.moved) return
-  const scene = $('#scene')
-  const pet = $('#pet-position')
-  pet.classList.add('is-dragging')
-  const maxX = Math.max(0, (scene.clientWidth - pet.clientWidth) / 2 - 12)
-  pet.style.setProperty('--pet-x', `${Math.max(-maxX, Math.min(maxX, drag.x + dx))}px`)
-  pet.style.setProperty('--pet-y', `${Math.max(-(scene.clientHeight - pet.clientHeight - 95), Math.min(18, drag.y + dy))}px`)
-})
-function releasePet() {
-  $('#pet-position').classList.remove('is-dragging')
-  $('#pet-position').style.setProperty('--pet-y', '0px')
-  if (drag) drag.id = null
-}
-$('#pet').addEventListener('pointerup', releasePet)
-$('#pet').addEventListener('pointercancel', releasePet)
-$('#pet').addEventListener('lostpointercapture', releasePet)
-window.addEventListener('blur', releasePet)
-window.addEventListener('resize', () => {
-  $('#pet-position').style.removeProperty('--pet-x')
-  $('#pet-position').style.removeProperty('--pet-y')
-})
-
-$('#fullscreen').addEventListener('click', async () => {
-  try {
-    if (document.fullscreenElement) await document.exitFullscreen()
-    else if ($('#companion').requestFullscreen) await $('#companion').requestFullscreen()
-    else toast('这个浏览器暂不支持全屏，仍然可以正常陪伴。')
-  } catch { toast('这个浏览器暂时不能全屏，仍然可以正常陪伴。') }
-})
-
-$('#make-open').addEventListener('click', () => {
-  $('#name-input').value = animalName()
-  $$('input[name="companion-view"]').forEach((input) => { input.checked = input.value === preferences.view })
-  $('#quiet-input').checked = preferences.quiet
-  $('#make-dialog').showModal()
-})
-function applyDraft() {
-  preferences.name = $('#name-input').value.trim().slice(0, 24) || journey.name
-  preferences.view = $('input[name="companion-view"]:checked').value
-  preferences.quiet = $('#quiet-input').checked
-  if (preferences.quiet) playing = false
-  persist()
-  render()
-}
-$('#save-companion').addEventListener('click', () => {
-  applyDraft()
-  $('#make-dialog').close()
-  $('#companion').scrollIntoView({ block: 'center', behavior: 'smooth' })
-  toast(`${animalName()}，以后就在这扇窗里陪你。`)
-})
-
-async function downloadCompanion() {
-  try {
-    let html
-    if (location.protocol === 'file:') html = `<!doctype html>\n${document.documentElement.outerHTML}`
-    else {
-      const response = await fetch('./wildlink-companion.html')
-      if (!response.ok) throw new Error('offline-template-unavailable')
-      html = await response.text()
+$('#presence').addEventListener('pointermove', (event) => {
+  const rect = $('#light').getBoundingClientRect()
+  const x = (event.clientX - rect.left - rect.width/2)/(rect.width/2)
+  const y = -(event.clientY - rect.top - rect.height/2)/(rect.height/2)
+  const proximity = Math.max(0, 1-Math.hypot(x,y)*2)
+  light?.setPointer(x,y,proximity)
+  document.documentElement.classList.toggle('is-near', proximity > .1)
+  if (pointerDown && Math.hypot(event.clientX-pointerDown.x,event.clientY-pointerDown.y)>6) {
+    moved = true
+    if (desktop && !nativeDragging && window.webkit?.messageHandlers?.wildlinkAction) {
+      nativeDragging = true
+      window.webkit.messageHandlers.wildlinkAction.postMessage({action:'drag'})
     }
-    const parsed = new DOMParser().parseFromString(html, 'text/html')
-    parsed.querySelector('#wildlink-settings')?.remove()
-    const settings = parsed.createElement('script')
-    settings.type = 'application/json'
-    settings.id = 'wildlink-settings'
-    const shareableJourney = { ...journey, points: journey.points.map((point) => ({ ...point, latitude: null, longitude: null })) }
-    settings.textContent = JSON.stringify({ preferences, journey: shareableJourney, usingDemo }).replace(/</g, '\\u003c')
-    parsed.head.append(settings)
-    parsed.querySelectorAll('dialog').forEach((dialog) => dialog.removeAttribute('open'))
-    parsed.querySelector('#toast')?.classList.remove('visible')
-    download(`<!doctype html>\n${parsed.documentElement.outerHTML}`, '野外来客-双击陪伴.html', 'text/html;charset=utf-8')
-    toast(window.webkit?.messageHandlers?.wildlinkDownload ? '请选择保存位置。保存后双击 HTML 文件，就能离线打开。' : '下载好了。双击“野外来客-双击陪伴.html”，就能离线打开。')
-  } catch { toast('离线文件暂时没有准备好。请先运行项目的 npm run build，再试一次。') }
-}
-$('#download-main').addEventListener('click', downloadCompanion)
-$('#download-companion').addEventListener('click', () => { applyDraft(); downloadCompanion() })
-$('#copy-link').addEventListener('click', async () => {
-  applyDraft()
-  if (location.protocol === 'file:') { toast('离线文件没有公共链接。可以直接把下载的 HTML 文件发给朋友。'); return }
-  const url = new URL(location.href)
-  url.hash = preferencesHash(preferences)
-  if (!usingDemo) { toast('链接不会包含导入的旅程。请下载小伙伴文件，连同来源一起分享。'); return }
-  try {
-    await navigator.clipboard.writeText(url.href)
-    toast(['localhost', '127.0.0.1', '::1', '[::1]'].includes(url.hostname) ? '已复制本机预览链接；其他人需要部署后的网址，或离线文件。' : '已复制。朋友打开，就是你选好的小窗。')
-  } catch {
-    toast('浏览器不允许自动复制，可以从地址栏复制链接。')
   }
 })
-$('#journey-file').addEventListener('change', async (event) => {
-  const file = event.target.files[0]
+$('#presence').addEventListener('pointerleave', () => { light?.setPointer(0,0,0);document.documentElement.classList.remove('is-near') })
+$('#presence').addEventListener('pointerdown', (event) => { pointerDown={x:event.clientX,y:event.clientY};moved=false;nativeDragging=false })
+$('#presence').addEventListener('pointerup', () => { pointerDown=null })
+$('#presence').addEventListener('pointercancel', () => { pointerDown=null;moved=false;nativeDragging=false })
+window.addEventListener('blur', () => { pointerDown=null;nativeDragging=false;light?.setPointer(0,0,0) })
+$('#presence').addEventListener('click', (event) => { if (light && (!moved || event.detail===0)) next() })
+$('#presence').addEventListener('contextmenu', (event) => {
+  if (desktop && window.webkit?.messageHandlers?.wildlinkAction) { event.preventDefault();window.webkit.messageHandlers.wildlinkAction.postMessage({action:'menu'}) }
+})
+$('#pause').addEventListener('click', () => setPaused(!paused))
+$('#about-open').addEventListener('click', () => $('#about').showModal())
+$('#desktop-open').addEventListener('click', () => $('#take-home').showModal())
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('click', (event) => {
+  const rect = dialog.getBoundingClientRect()
+  if (event.target===dialog && (event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)) dialog.close()
+})
+for (const dialog of document.querySelectorAll('dialog')) dialog.addEventListener('close', () => window.webkit?.messageHandlers?.wildlinkAction?.postMessage({action:'dialogClosed'}))
+$('#journey-file').addEventListener('change', async ({target}) => {
+  const file=target.files[0]
   if (!file) return
   try {
-    if (file.size > 5 * 1024 * 1024) throw new Error('文件超过 5 MB，请先精简记录点。')
-    const imported = validateJourney(JSON.parse(await file.text()))
-    journey = imported
-    usingDemo = false
-    preferences.name = imported.name
-    preferences.quiet = true
-    playing = false
-    index = 0
-    $('#name-input').value = imported.name
-    $('#quiet-input').checked = true
-    renderStops()
-    persist()
-    render()
-    $('#import-status').textContent = `已导入 ${journey.points.length} 站。文件只在本机处理；点击“好了”开始陪伴。`
-  } catch (error) {
-    $('#import-status').textContent = error instanceof SyntaxError ? '文件不是有效的 JSON，原旅程保持不变。' : `${error.message} 原旅程保持不变。`
-  }
-  event.target.value = ''
+    if(file.size>5*1024*1024)throw new Error('文件超过 5 MB，请先精简。')
+    const imported=validateJourney(JSON.parse(await file.text()))
+    journey=imported;usingDemo=false;index=0
+    renderStops();publish()
+    $('#import-status').textContent=`已在本机读取 ${journey.points.length} 站，没有上传文件。`
+    showWhisper('新的远方，正在这里显现。')
+  } catch(error) { $('#import-status').textContent=error instanceof SyntaxError?'文件不是有效 JSON，原旅程保持不变。':`${error.message} 原旅程保持不变。` }
+  target.value=''
 })
-$('#download-example').addEventListener('click', () => download(JSON.stringify(DEMO, null, 2), 'wildlink-journey-example.json'))
-$('#download-signal').addEventListener('click', () => download(JSON.stringify(signal, null, 2), 'wildlink-signal.json'))
-for (const selector of ['#about-open', '#source-open']) $(selector).addEventListener('click', () => $('#about-dialog').showModal())
-$('#about-close').addEventListener('click', () => $('#about-dialog').close())
-$$('dialog').forEach((dialog) => dialog.addEventListener('click', (event) => {
-  const rect = dialog.getBoundingClientRect()
-  if (event.target === dialog && (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom)) dialog.close()
-}))
-renderStops()
-render()
-document.body.classList.toggle('is-hidden', document.hidden)
+$('#download-html').addEventListener('click', async () => {
+  try {
+    let html
+    if(location.protocol==='file:')html=document.documentElement.outerHTML
+    else{const response=await fetch('./wildlink-companion.html');if(!response.ok)throw new Error('offline');html=await response.text()}
+    const doc=new DOMParser().parseFromString(html,'text/html')
+    doc.documentElement.className='';doc.body.className=''
+    doc.querySelector('#wildlink-settings')?.remove()
+    doc.querySelectorAll('dialog').forEach(dialog=>dialog.removeAttribute('open'))
+    const settings=doc.createElement('script');settings.type='application/json';settings.id='wildlink-settings'
+    const safe={...journey,points:journey.points.map(point=>({...point,latitude:null,longitude:null}))}
+    settings.textContent=JSON.stringify({journey:safe,usingDemo,index}).replace(/</g,'\\u003c');doc.head.append(settings)
+    const content=`<!doctype html>\n${doc.documentElement.outerHTML}`
+    if(window.webkit?.messageHandlers?.wildlinkDownload){window.webkit.messageHandlers.wildlinkDownload.postMessage({name:'野外来客-微光.html',content});return}
+    const url=URL.createObjectURL(new Blob([content],{type:'text/html;charset=utf-8'}))
+    const link=document.createElement('a');link.href=url;link.download='野外来客-微光.html';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000)
+    toast('保存好了。双击“野外来客-微光.html”，微光会在离线小窗里出现。')
+  }catch{toast('离线文件暂时无法下载，请稍后再试。')}
+})
+function visibility() { light?.setActive(!document.hidden);document.body.classList.toggle('is-hidden',document.hidden) }
+document.addEventListener('visibilitychange',visibility)
+visibility()
+window.addEventListener('pagehide',()=>light?.destroy(),{once:true})
