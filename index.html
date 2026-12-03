@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f5ed">
+  <meta name="description" content="给远方的小动物留一扇窗。一个免费、开源、无需硬件的动物旅程伴侣。">
+  <title>野外来客 WildLink · 给远方留一扇窗</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='12' fill='%232c5144'/%3E%3Cpath d='M10 25V14h7v11m5 0V14h7v11' fill='none' stroke='%23f4f2dc' stroke-width='3'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <a class="skip-link" href="#companion">跳到小动物</a>
+  <header class="site-header shell">
+    <a class="brand" href="./" aria-label="野外来客首页"><span class="brand-mark" aria-hidden="true">w<span>·</span></span><span>野外来客<small>WILDLINK</small></span></a>
+    <nav aria-label="主导航"><a href="#possibilities">还能变成什么</a><button class="plain-button" id="about-open">关于这个计划 <span aria-hidden="true">↗</span></button></nav>
+    <span class="open-label"><span></span> 一个开放的共创计划</span>
+  </header>
+
+  <main class="shell">
+    <section class="introduction" aria-labelledby="headline">
+      <div><p class="eyebrow"><span aria-hidden="true">✳</span> A LITTLE WILD, A LITTLE CLOSER</p><h1 id="headline">留一扇窗，<br>给远方的<span>它。</span></h1></div>
+      <div class="intro-aside"><p>它路过的风景，<br>成为你生活里的一点颜色。</p><p class="soft-copy">不用买设备。打开，就有一位小伙伴。</p><a class="text-link" href="#companion">来，认识一下 <span aria-hidden="true">↙</span></a></div>
+      <div class="intro-stamp" aria-hidden="true"><svg viewBox="0 0 72 72"><path d="M11 50c17 2 17-24 33-26 9-1 13 5 14 11M23 34l-3-11m4 10 10-6M46 49l5 10m-4-11 12-1"/><circle cx="44" cy="24" r="3"/></svg><span>远方正在发生<br>身边轻轻回应</span></div>
+    </section>
+
+    <section id="companion" class="companion" aria-label="动物旅程互动小窗">
+      <div class="window-bar"><div class="window-title"><span class="window-dot"></span><span>你的小小荒野</span><span class="bar-divider">/</span><span id="window-animal">小满的旅程</span></div><div class="window-actions"><button id="quiet-toggle" class="icon-button" aria-pressed="false" title="安静陪伴：停止自动换景"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.4A8.6 8.6 0 0 1 9.6 4a8.5 8.5 0 1 0 10.4 10.4Z"/></svg><span>安静陪伴</span></button><button id="fullscreen" class="icon-button" title="放大小窗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4m12-4h4v4M4 16v4h4m12-4v4h-4"/></svg><span class="sr-only">放大小窗</span></button></div></div>
+
+      <div id="scene" class="scene" data-habitat="wetland" data-daylight="day" data-view="pet">
+        <div class="scene-caption"><span class="habitat-tag" id="habitat-tag"><span></span>湿地</span><span id="scene-day">旅程第 1 站</span></div>
+        <div class="scene-sky" aria-hidden="true"></div><div class="scene-sun" aria-hidden="true"></div>
+        <svg class="landscape" viewBox="0 0 1200 440" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <defs><pattern id="water-lines" width="110" height="35" patternUnits="userSpaceOnUse"><path d="M5 12h27m35 16h32" stroke="currentColor" stroke-width="2" opacity=".3"/></pattern><pattern id="grass-lines" width="90" height="45" patternUnits="userSpaceOnUse"><path d="m12 25 4-8 4 8m42 13 5-11 5 11" fill="none" stroke="#788c57" stroke-width="2" opacity=".25"/></pattern></defs>
+          <g class="land-hills"><path d="M0 260Q120 140 260 246Q400 140 540 240Q730 100 920 218Q1080 122 1200 230V440H0Z" fill="#b5c4a4"/><path d="M0 300Q180 219 390 286Q610 200 760 290Q1000 220 1200 286V440H0Z" fill="#9aad8b"/></g>
+          <g class="land-water"><path d="M0 290Q290 265 600 291T1200 282V440H0Z" fill="#b2d2cc"/><path d="M0 330Q300 309 610 334T1200 328V440H0Z" fill="#a0c4c1"/><path d="M0 290H1200V440H0Z" fill="url(#water-lines)" color="#f2f5df"/></g>
+          <g class="land-sea"><path d="M0 248Q230 237 480 250T1200 246V440H0Z" fill="#a8c8d8"/><path d="M0 305Q250 280 510 310T1200 304V440H0Z" fill="#8eb5cc"/><path d="M0 370Q250 344 570 372T1200 368V440H0Z" fill="#7fa9c1"/><path d="M0 258H1200V440H0Z" fill="url(#water-lines)" color="#eef5e9"/><path d="M80 275h70m790 51h88m-660 53h52m690-105h45" fill="none" stroke="#e0eee5" stroke-width="3" opacity=".6"/></g>
+          <g class="land-forest"><path d="M0 318Q200 265 470 320T1200 297V440H0Z" fill="#879e7b"/><g fill="#6d8768"><path d="m62 320 45-111 45 111Zm88 10 59-155 59 155Zm135-3 39-96 39 96Zm550-3 52-137 52 137Zm102 10 68-180 68 180Zm139-8 49-130 49 130Z"/></g><g fill="#536e57"><path d="m-47 410 72-190 72 190Zm144 12 62-163 62 163Zm860 14 68-196 68 196Zm144-12 67-177 67 177Z"/></g></g>
+          <g class="land-meadow"><path d="M0 305Q270 255 540 316T1200 295V440H0Z" fill="#c6ca92"/><path d="M0 374Q250 320 540 380T1200 354V440H0Z" fill="#b5bd7d"/><path d="M0 310H1200V440H0Z" fill="url(#grass-lines)"/><g fill="#f0df9b"><circle cx="198" cy="365" r="4"/><circle cx="1022" cy="340" r="4"/><circle cx="883" cy="390" r="4"/></g></g>
+          <g class="land-reeds" stroke="#738e70" stroke-width="3" fill="none"><path d="M95 440v-75m0 30-16-16m16 1 13-15M145 440v-101m0 43-18-14m18-11 11-15m897 98V338m0 42-18-16m18-8 15-15m34 99v-72m0 25 12-15"/><path d="M95 359v18m50-43v19m897-21v21m34 9v17" stroke="#8d8462" stroke-width="7" stroke-linecap="round"/></g>
+          <g class="far-birds" fill="none" stroke="#657f79" stroke-width="2.5" stroke-linecap="round"><path d="M180 145q8-9 16 0 8-9 16 0m650-36q6-7 12 0 6-7 12 0m39 52q8-9 16 0 8-9 16 0"/></g>
+        </svg>
+        <div class="floating-word" id="floating-word" aria-live="polite"></div>
+        <div id="pet-position" class="pet-position"><div class="pet-shadow" aria-hidden="true"></div><button class="pet" id="pet" aria-label="摸摸小满，也可以按住拖动它"><svg viewBox="0 0 180 180" aria-hidden="true"><g class="bird-legs" stroke="#c46c50" stroke-width="5" stroke-linecap="round"><path d="M79 131v31l-11 5m35-39v34l12 4"/></g><g class="bird-body"><path d="m46 106-22 20 33 0" fill="#354b45"/><ellipse cx="83" cy="109" rx="44" ry="33" fill="#f8f5e7"/><path class="bird-wing" d="M44 104q22-1 55 24-30 19-51-2Z" fill="#354b45"/><path d="M95 107q-5-17-1-44 3-13 17-14 18 1 20 17l-3 45q-4 19-26 19" fill="#f8f5e7"/><path d="m127 70 37 9-38 6Z" fill="#d17c56"/><circle class="bird-eye" cx="118" cy="68" r="4" fill="#2e453d"/><path class="bird-closed-eye" d="m113 69 5-3 5 3" fill="none" stroke="#2e453d" stroke-width="3" stroke-linecap="round"/><ellipse cx="117" cy="81" rx="6" ry="3" fill="#e3bba3" opacity=".65"/><path d="M105 47q0-9 8-13m-2 14 10-8" stroke="#f8f5e7" stroke-width="4" fill="none" stroke-linecap="round"/></g></svg></button><span class="pet-invitation">点我，摸摸头</span></div>
+        <div class="light-orb" aria-hidden="true"><span></span></div>
+        <article class="journey-card" id="journey-card" aria-label="旅程明信片"><span class="postcard-label">A POSTCARD FROM THE WILD</span><div class="postcard-stamp" aria-hidden="true">✳</div><p>亲爱的你：</p><p id="postcard-note">先在浅水边，停一小会儿。</p><span class="postcard-sign" id="postcard-sign">—— 路过这里的小满</span></article>
+        <div class="scene-bottom"><span class="scene-location"><span aria-hidden="true">⌁</span><span id="place-name">清晨的湿地</span></span><span class="source-badge" id="source-badge">示范旅程 · 非实时定位</span></div>
+      </div>
+
+      <div class="companion-controls"><div class="companion-story"><p><strong id="pet-name">小满</strong><span class="species-label" id="pet-species">一位白鹳朋友</span></p><p id="scene-note">先在浅水边，停一小会儿。</p></div><div class="journey-controls"><button id="play-toggle" class="round-button" aria-label="暂停旅程" aria-pressed="false"><span id="play-icon" aria-hidden="true">Ⅱ</span></button><button id="next-stop" class="primary-button">去下一站 <span aria-hidden="true">→</span></button></div></div>
+      <div class="journey-strip"><div class="stops" id="stops" role="group" aria-label="选择旅程的一站"></div><span id="progress-label">01 / 05</span><div class="progress-track" aria-hidden="true"><span id="progress-fill"></span></div></div>
+    </section>
+
+    <section class="translation-row" aria-label="选择陪伴形态"><div><span class="small-label">同一段旅程，换一种陪伴</span><div class="view-switch" role="group" aria-label="陪伴形态"><button data-view="pet" aria-pressed="true"><span aria-hidden="true">⌁</span> 小小桌宠</button><button data-view="light" aria-pressed="false"><span aria-hidden="true">◌</span> 一点氛围光</button><button data-view="card" aria-pressed="false"><span aria-hidden="true">▤</span> 旅程明信片</button></div></div><button id="make-open" class="make-button">让它成为我的小伙伴 <span aria-hidden="true">↗</span></button></section>
+
+    <section class="possibilities" id="possibilities" aria-labelledby="possibilities-title"><div class="section-heading"><div><p class="eyebrow">ONE JOURNEY. MANY LITTLE WORLDS.</p><h2 id="possibilities-title">它还可以，成为……</h2></div><p>我们先开一扇窗。<br>剩下的，留给你的想象。</p></div><div class="idea-grid"><button class="idea" data-idea="light"><div class="idea-art lamp-art" aria-hidden="true"><div class="tiny-lamp"><i></i><b></b><em></em></div><span class="art-orbit"></span></div><span class="idea-number">01 / A SOFTER LIGHT</span><h3>一盏懂远方的灯 <span>↗</span></h3><p>只在你需要时亮起，<br>颜色来自它路过的地方。</p></button><button class="idea" data-idea="card"><div class="idea-art bead-art" aria-hidden="true"><div class="bead-ring"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div><span class="idea-number">02 / A JOURNEY YOU CAN WEAR</span><h3>一串旅程的颜色 <span>↗</span></h3><p>把途经的森林与海，<br>排成珠串、织物或新的图样。</p></button><button class="idea" data-idea="pet"><div class="idea-art window-art" aria-hidden="true"><div class="tiny-window"><div></div><span>⌁</span></div></div><span class="idea-number">03 / YOUR IDEA GOES HERE</span><h3>还有，你的那个想法 <span>↗</span></h3><p>一张电子画、一位屏幕伙伴……<br>从这里，接上同一段旅程。</p></button></div></section>
+
+    <section class="invitation"><span aria-hidden="true">✳</span><div><h2>地球这么大，连接可以很轻。</h2><p>不必认识代码，也可以从一扇小窗开始。</p></div><button class="primary-button" id="download-main">把小伙伴带回家 <span aria-hidden="true">↓</span></button></section>
+  </main>
+  <footer class="site-footer shell"><span>野外来客 <span class="footer-cross">×</span> 遥远又亲密</span><span>让连接发生，也给野外留一点距离。</span><button class="plain-button" id="source-open">数据与开源说明 ↗</button></footer>
+
+  <dialog id="make-dialog" aria-labelledby="make-title"><form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form><p class="eyebrow">A LITTLE COMPANION, YOUR WAY.</p><h2 id="make-title">把远方，带到你身边。</h2><p class="dialog-intro">给它一个名字，再选一种你喜欢的陪伴。</p><label class="field-label" for="name-input">你想叫它什么？</label><input id="name-input" maxlength="24" autocomplete="off" placeholder="比如：小满"><fieldset class="form-views"><legend>它怎样陪着你？</legend><label><input type="radio" name="companion-view" value="pet" checked> 小小桌宠</label><label><input type="radio" name="companion-view" value="light"> 氛围光</label><label><input type="radio" name="companion-view" value="card"> 明信片</label></fieldset><label class="checkbox-label"><input type="checkbox" id="quiet-input"> 安静待着，由我决定什么时候去下一站</label><button class="primary-button full-width" id="save-companion">好了，就这样陪我</button><div class="dialog-secondary"><button id="download-companion" class="text-link">下载到电脑 ↓</button><button id="copy-link" class="text-link">复制这扇小窗的链接 ↗</button></div><p class="small-print">下载后双击文件就能打开。无需注册，不上传你的设置。</p><details><summary>我有自己的动物数据</summary><p class="small-print">导入带来源和许可的旅程 JSON。文件只在你的设备处理，不会上传。真实记录按历史旅程回放；经纬度不会进入分享信号。</p><label class="file-label" for="journey-file">选择旅程文件<input type="file" id="journey-file" accept=".json,application/json"></label><button class="text-link" id="download-example">下载示范数据格式 ↓</button><p id="import-status" role="status"></p></details></dialog>
+
+  <dialog id="about-dialog" aria-labelledby="about-title"><form method="dialog"><button class="dialog-close" aria-label="关闭">×</button></form><p class="eyebrow">OPEN A WINDOW TO THE WILD.</p><h2 id="about-title">一个旅程，无数种连接。</h2><p>野外来客 WildLink 是「遥远又亲密」发起的开放创作样本。我们把动物旅程转成简单的信号，让桌宠、屏幕、灯和手艺，都能回应远方。</p><div class="about-note"><strong id="about-source-title">当前：原创示范旅程</strong><p id="about-source-detail">小满是虚构的白鹳角色，路线、环境与文字均为创作示范，不代表一只真实白鹳的移动。这里没有实时追踪，也没有自动地形识别。</p><dl id="source-details"></dl></div><p>本页是可离线打开的网页伙伴；另有可置顶的 Mac 桌面小窗版，尚不是透明无边框桌宠。氛围光只改变画面，没有连接家里的灯。</p><p>窗口隐藏时暂停播放；安静陪伴停止自动换景。灯光作品应由人决定开关和亮度，让自然提供颜色。</p><details><summary>给共创者：接入同一种信号</summary><p>订阅 <code>wildlink:signal</code> 浏览器事件，即可拿到来源、环境和配色。源码中包含独立引擎、示范数据、测试与 AI Skill。代码与原创画面采用 MIT 许可，示范数据为 CC0；导入的数据保留自己的许可。</p><pre><code>window.addEventListener('wildlink:signal',
+  ({ detail }) => {
+    // detail.environment.habitat
+    // detail.appearance.color
+  }
+)</code></pre><button class="text-link" id="download-signal">下载当前信号 JSON ↓</button></details><button class="primary-button full-width" id="about-close">知道了，去陪它一会儿 →</button></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
