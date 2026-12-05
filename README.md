@@ -9,6 +9,10 @@ A little light, carrying the memory of a distant life.
 
 ## 先体验
 
+[试玩鼠标牵引的鸟浪小样](https://erisx666.github.io/wildlink/murmuration.html) · [下载离线鸟浪](https://erisx666.github.io/wildlink/murmuration-study.html)
+
+这是独立的视觉试样：疏朗粒子、流动群形、鼠标或触屏牵引与三种光色。群形是艺术模拟，不还原真实鸟群位置。开源改编与许可见 [third-party](third-party/README.md)。
+
 网页里点一下光，或选择底部的环境，即可试验颜色如何缓慢抵达。点「安静停留」暂停流动。右上角可切换独自飞行或六只鸟同行。鸟群有远近大小与不同的振翅节拍。页面遵循系统的减弱动画设置。
 
 Mac 用户下载 ZIP，解压后双击「野外来客·微光.app」。它直接浮在桌面右下方，无边框、无背景框；拖动微光移动位置，点一下换一处环境。菜单栏的 ✦ 提供独飞／鸟群、清晰轮廓、暂停、换色、收起、复位、来源说明和退出。大部分空白区域允许点击穿透。程序使用系统 WebKit，不需要 Node 或本地服务器。

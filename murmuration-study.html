@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090e12"><title>鸟浪 · Murmuration / WildLink</title><meta name="description" content="把鼠标带进光里，牵起一场鸟浪。WildLink 交互艺术试样。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='3' fill='%23bad9d3'/%3E%3C/svg%3E"><style>
+:root{font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;background:#090e12;color:#bbc9cc;--soft:#65767d;--line:#b3d2d425;--accent:#b0dcd6;--radius:12px;--ease:cubic-bezier(.2,.7,.2,1);font-synthesis:none}*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}button,a{-webkit-tap-highlight-color:transparent;color:inherit}button{font:inherit;cursor:pointer}a{text-decoration:none}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:1px solid var(--accent);outline-offset:7px}button{border:0;background:none;padding:10px 0}#sky{position:fixed;inset:0;background:radial-gradient(ellipse at 50% 52%,#14202a70,transparent 66%)}canvas{display:block;width:100%;height:100%;touch-action:none;outline-offset:-12px!important}.wash{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#090e1215 5%,transparent 28%,transparent 78%,#090e1260)}header{position:fixed;top:0;left:0;right:0;padding:34px 4.5%;display:flex;align-items:flex-start;justify-content:space-between;gap:20px;pointer-events:none}.signature,.text-button{pointer-events:auto}.signature{font-size:10px;letter-spacing:2px;color:#c5d7d6}.signature span{display:block;font-size:9px;letter-spacing:4px;color:#63777b;margin-top:12px}.study{font-size:8px;letter-spacing:2px;color:#53676e;padding-top:3px}.study i{font-style:normal;margin-inline:13px;color:#364e56}.text-button{font-size:10px;letter-spacing:1px;color:#8ba0a5;padding-top:0}.text-button span{margin-left:25px}.introduction{position:fixed;top:22%;left:8%;pointer-events:none}.introduction>p{font-size:11px;letter-spacing:4px;color:#668189;margin-bottom:17px}h1{font-family:"Songti SC",Georgia,serif;font-weight:400;letter-spacing:9px;font-size:clamp(30px,3.2vw,44px);color:#c1d4d5;margin:0}h1 span{display:block;font-family:Georgia,serif;font-size:13px;font-style:italic;font-weight:400;letter-spacing:1px;color:#6c8890;margin-top:15px}.instruction{position:fixed;left:8%;bottom:15.5%;display:flex;align-items:flex-start;gap:18px;pointer-events:none}.line{width:26px;height:1px;background:#799a9b55;margin-top:9px}.instruction p{font-size:11px;color:#829b9f;letter-spacing:2px;line-height:1.8;margin:0}.instruction small{display:block;font-size:8px;letter-spacing:1px;color:#47606a;margin-top:8px}footer{position:fixed;left:8%;right:8%;bottom:7%;display:flex;justify-content:space-between;gap:24px}.palettes,.controls{display:flex;align-items:center;gap:26px}footer button{font-size:10px;letter-spacing:1px;color:#68828b;transition:color .6s}footer button:hover,footer button[aria-pressed=true]{color:#c4d8d7}.palettes button{display:flex;align-items:center;gap:10px}.palettes i{width:5px;height:5px;border-radius:50%;background:var(--swatch);opacity:.5;transition:box-shadow 1s,opacity 1s}.palettes button[aria-pressed=true] i{opacity:1;box-shadow:0 0 12px 2px color-mix(in srgb,var(--swatch) 50%,transparent)}.controls span{margin-left:12px}.caption{position:fixed;bottom:2.4%;left:8%;font-size:8px;letter-spacing:1px;color:#344e59;pointer-events:none}.caption span{margin-inline:9px}#leader{position:fixed;left:0;top:0;width:21px;height:21px;border:1px solid #9ac8c538;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;opacity:0;transition:opacity .8s}#leader span{position:absolute;width:3px;height:3px;left:8px;top:8px;border-radius:50%;background:#e2f2ed;box-shadow:0 0 12px 2px #a4d7d760}.following #leader{opacity:.8}.following .introduction{opacity:.35;transition:opacity 1.8s}dialog{background:#111c22;color:#bbd0d0;border:1px solid var(--line);border-radius:var(--radius);width:calc(100% - 36px);max-width:490px;max-height:calc(100dvh - 40px);padding:40px;overflow:auto;box-shadow:0 30px 80px #0005}dialog::backdrop{background:#060c10b8;backdrop-filter:blur(10px)}.close{position:absolute;right:17px;top:8px;font-size:25px;font-weight:200;color:#708e98}.eyebrow{font-size:7px!important;letter-spacing:2px!important;color:#5e808c!important}h2{font-family:"Songti SC",Georgia,serif;line-height:1.8;letter-spacing:3px;font-weight:400;font-size:25px}dialog p{font-size:11px;line-height:2;letter-spacing:.5px;color:#7a98a3}dialog a{color:#a0bdbf;font-size:10px;margin-right:20px}.download{margin-top:12px;border-top:1px solid var(--line);width:100%;text-align:left;font-size:12px;letter-spacing:2px;color:#bfd9d1}@media(max-width:650px){header{padding:25px 7%}.signature{font-size:8px}.signature span{font-size:8px;letter-spacing:3px}.study{display:none}.text-button{font-size:9px}.text-button span{margin-left:10px}.introduction{top:20%;left:8%}.introduction>p{font-size:9px;letter-spacing:2px}h1{font-size:32px}h1 span{font-size:11px}.instruction{bottom:24%;left:8%;gap:12px}.instruction p{font-size:9px;letter-spacing:1px}.instruction small{font-size:7px}.line{width:18px}footer{bottom:8%;gap:10px;flex-wrap:wrap}.palettes{width:100%;justify-content:space-between}.controls{width:100%;justify-content:space-between;gap:10px}footer button{font-size:9px}.caption{bottom:2.8%;font-size:6px;letter-spacing:0}.caption span{margin-inline:3px}dialog{padding:30px 25px}#leader{display:none}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+
+</style></head>
+<body>
+<main id="sky"><canvas id="flock-canvas" tabindex="0" aria-label="鸟浪画布。移动鼠标或拖动手指牵引；方向键牵引，Esc 放手，空格暂停。"></canvas><div class="wash" aria-hidden="true"></div><div id="leader" aria-hidden="true"><span></span></div></main>
+<header><a class="signature" href="./">W I L D L I N K <span>遥远又亲密</span></a><span class="study">FIELD STUDY 04 <i>／</i> MURMURATION</span><button id="about-button" class="text-button">关于这场鸟浪 <span>↗</span></button></header>
+<section class="introduction" aria-label="鸟浪"><p>让远方，掠过指尖。</p><h1>鸟浪<span>Murmuration</span></h1></section>
+<div class="instruction" aria-live="polite"><span class="line"></span><p id="instruction">把鼠标带进光里，轻轻移动。<small>触屏可拖动 · 空格暂停</small></p></div>
+<footer><div class="palettes" role="group" aria-label="鸟浪光色"><button data-palette="tide" aria-pressed="true"><i style="--swatch:#b0dcd6"></i>月潮</button><button data-palette="forest" aria-pressed="false"><i style="--swatch:#a7c7a1"></i>林间</button><button data-palette="dusk" aria-pressed="false"><i style="--swatch:#dfb89b"></i>暮光</button></div><div class="controls"><button id="density" aria-pressed="false">更疏朗</button><button id="pause" aria-pressed="false">停留</button><button id="fullscreen">沉浸观看 <span>↗</span></button></div></footer>
+<p class="caption">群形与光色为艺术模拟 <span>／</span> 尚未连接实时动物数据</p>
+<dialog id="about"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><p class="eyebrow">A DISTANT LIFE, A SHARED CURRENT</p><h2>你牵引方向，<br>它们保留自己的节奏。</h2><p>一群远处的微小光点，展开、折返、汇合。鼠标进入后，方向沿着鸟群逐渐传递；移开后，它们重新回到自己的流动中。</p><p>这是独立的网页交互小样。群形来自开源群集算法与原创流场，不是对真实鸟群位置的重建。当前光色可手动体验，尚未连接动物轨迹。</p><p>参考并改编 Three.js 的 MIT 鸟群规则；使用 genart-ops 生成艺术技能指导。没有外部图片、网络字体或运行时网络请求。</p><p><a href="https://github.com/mrdoob/three.js/blob/dev/examples/webgl_gpgpu_birds.html" target="_blank" rel="noopener">开源算法 ↗</a> <a href="https://github.com/0xDarkMatter/claude-mods/tree/main/skills/genart-ops" target="_blank" rel="noopener">生成艺术技能 ↗</a></p><button id="download" class="download">保存这场鸟浪 ↓</button></dialog>
+<script type="module">
+/*
+The MIT License
+
+Copyright © 2010-2026 three.js authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in
+all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.
+
+*/
+/* Neighbour distance weighting adapted from three.js webgl_gpgpu_birds.html.
+ * Copyright © 2010-2026 three.js authors, MIT. See third-party/three-LICENSE.txt.
+ * Spatial grid, ribbon field and mouse-leader path are original WildLink work. */
+function createMurmuration(count = 1500, seed = 7041) {
+  let randomState=seed>>>0
+  const random=()=>((randomState=(Math.imul(randomState,1664525)+1013904223)>>>0)/4294967296)
+  const positions=new Float32Array(count*3),velocities=new Float32Array(count*3),previous=new Float32Array(count*3)
+  const seeds=new Float32Array(count*4),nextVelocity=new Float32Array(count*3)
+  const history=Array.from({length:100},()=>[0,0])
+  let historyIndex=0,time=0,following=0,leaderX=0,leaderY=0,historyReady=false
+  function field(u,t,spread,z) {
+    const x=u*2.38+.26*Math.sin(u*3.4+t*.43)
+    const slope=1.03*Math.cos(u*2.5+t*.57)+.32*Math.cos(u*5.1-t*.31)
+    const width=.12+.11*(.5+.5*Math.sin(u*3.2-t*.4))
+    return [x-spread*width*slope*.45,
+      .43*Math.sin(u*2.5+t*.57)+.16*Math.sin(u*5.1-t*.31)+spread*width,
+      .52*Math.cos(u*2.7-t*.33)+z*.25]
+  }
+  for(let i=0;i<count;i++) {
+    const u=(i+random())/count*2-1
+    const spread=(random()+random()+random()-1.5)*1.5
+    seeds.set([u,spread,random()*2-1,random()],i*4)
+    positions.set(field(u,0,spread,seeds[i*4+2]),i*3)
+    velocities.set([.12,Math.cos(u*2.5)*.09,.03],i*3)
+  }
+  previous.set(positions)
+  const radius=.34,radiusSquared=radius*radius,gridScale=1/radius
+  const key=(x,y,z)=>(x+32)+(y+32)*64+(z+32)*4096
+  function step(delta,leader={active:false,x:0,y:0}) {
+    const dt=Math.max(0,Math.min(delta,1/30))
+    if(!dt)return
+    time+=dt
+    following+=(Number(Boolean(leader.active))-following)*(1-Math.exp(-dt*3.2))
+    leaderX+=(leader.x-leaderX)*(1-Math.exp(-dt*9))
+    leaderY+=(leader.y-leaderY)*(1-Math.exp(-dt*9))
+    if(leader.active&&!historyReady) { history.forEach(p=>{p[0]=leaderX;p[1]=leaderY});historyReady=true }
+    if(!leader.active&&following<.005)historyReady=false
+    historyIndex=(historyIndex+1)%history.length
+    history[historyIndex]=[leaderX,leaderY]
+    const grid=new Map()
+    for(let i=0;i<count;i++) {
+      const j=i*3,k=key(Math.floor(positions[j]*gridScale),Math.floor(positions[j+1]*gridScale),Math.floor(positions[j+2]*gridScale))
+      if(!grid.has(k))grid.set(k,[])
+      grid.get(k).push(i)
+    }
+    for(let i=0;i<count;i++) {
+      const j=i*3,s=i*4,x=positions[j],y=positions[j+1],z=positions[j+2]
+      const u=seeds[s]+Math.sin(time*.68+seeds[s+3]*6.283)*.065
+      const target=field(u,time,seeds[s+1],seeds[s+2])
+      const lag=Math.floor((seeds[s]+1)*.5*66)
+      const past=history[(historyIndex-lag+history.length)%history.length]
+      const tx=target[0]*(1-following*.53)+past[0]*following
+      const ty=target[1]*(1-following*.18)+past[1]*following
+      const tz=target[2]
+      let fx=(tx-x)*1.35,fy=(ty-y)*1.35,fz=(tz-z)*.85
+      const cx=Math.floor(x*gridScale),cy=Math.floor(y*gridScale),cz=Math.floor(z*gridScale)
+      let neighbours=0,sx=0,sy=0,sz=0,ax=0,ay=0,az=0
+      for(let dz=-1;dz<=1;dz++)for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++) {
+        const bucket=grid.get(key(cx+dx,cy+dy,cz+dz))
+        if(!bucket)continue
+        for(const other of bucket) {
+          if(other===i)continue
+          const k=other*3,dx=positions[k]-x,dy=positions[k+1]-y,dz=positions[k+2]-z
+          const distanceSquared=dx*dx+dy*dy+dz*dz
+          if(distanceSquared<1e-8||distanceSquared>radiusSquared)continue
+          const distance=Math.sqrt(distanceSquared),percent=distanceSquared/radiusSquared
+          // Port of the MIT example's three distance bands; no predator force.
+          if(percent<.045) {
+            const weight=Math.min(4,.045/percent-1)
+            sx-=dx/distance*weight;sy-=dy/distance*weight;sz-=dz/distance*weight
+          } else if(percent<.48) {
+            const weight=1-Math.cos((percent-.045)/.435*Math.PI*2)*.5
+            ax+=velocities[k]*weight;ay+=velocities[k+1]*weight;az+=velocities[k+2]*weight
+          } else {
+            const weight=Math.cos((percent-.48)/.52*Math.PI*2)*.5
+            ax+=dx*weight*.12;ay+=dy*weight*.12;az+=dz*weight*.12
+          }
+          neighbours++
+          if(neighbours>=28)break
+        }
+      }
+      fx+=sx*.018+ax/Math.max(1,neighbours)*.3
+      fy+=sy*.018+ay/Math.max(1,neighbours)*.3
+      fz+=sz*.018+az/Math.max(1,neighbours)*.3
+      const flow=time*.8+seeds[s+3]*6.283
+      fx+=Math.cos(flow+y*2)*.09;fy+=Math.sin(flow*.8+x*1.4)*.1
+      let vx=velocities[j]*Math.exp(-dt*1.28)+fx*dt
+      let vy=velocities[j+1]*Math.exp(-dt*1.28)+fy*dt
+      let vz=velocities[j+2]*Math.exp(-dt*1.28)+fz*dt
+      const speed=Math.hypot(vx,vy,vz),limit=1.7
+      if(speed>limit){vx*=limit/speed;vy*=limit/speed;vz*=limit/speed}
+      nextVelocity.set([vx,vy,vz],j)
+    }
+    previous.set(positions)
+    velocities.set(nextVelocity)
+    for(let j=0;j<positions.length;j++)positions[j]+=velocities[j]*dt
+  }
+  function bounds(){let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity;for(let j=0;j<positions.length;j+=3){minX=Math.min(minX,positions[j]);maxX=Math.max(maxX,positions[j]);minY=Math.min(minY,positions[j+1]);maxY=Math.max(maxY,positions[j+1])};return {minX,maxX,minY,maxY}}
+  return {positions,velocities,previous,seeds,count,step,bounds,get time(){return time},get following(){return following}}
+}
+
+
+const $=selector=>document.querySelector(selector)
+const canvas=$('#flock-canvas')
+const parameters=new URLSearchParams(location.search)
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const palettes={tide:['#a1d5db','#c8e5d6'],forest:['#a4c6a1','#d7d9b0'],dusk:['#deb194','#e9d3b7']}
+let palette=parameters.get('palette') in palettes?parameters.get('palette'):'tide'
+try { const saved=JSON.parse($('#study-settings')?.textContent||'{}');if(saved.palette in palettes)palette=saved.palette } catch { /* Optional offline preferences. */ }
+const flock=createMurmuration(innerWidth<650?1100:1800,7041)
+let gl
+try { if(parameters.get('renderer')!=='2d')gl=canvas.getContext('webgl2',{alpha:true,antialias:false,powerPreference:'low-power',premultipliedAlpha:true}) } catch { /* Canvas remains available. */ }
+let paused=reduced.matches||parameters.get('still')==='1',sparse=false,frame=null,lastTime=0,lastDraw=0
+let width=1,height=1,dpr=1,worldWidth=1,worldHeight=1,frames=0,active=true
+const leader={active:false,x:0,y:0}
+const hex=value=>[1,3,5].map(i=>parseInt(value.slice(i,i+2),16)/255)
+let color=hex(palettes[palette][0]),targetColor=[...color],warm=hex(palettes[palette][1])
+const particleData=new Float32Array(flock.count*8)
+const trailData=new Float32Array(flock.count*2*4)
+for(let i=0;i<flock.count;i++)particleData.set(flock.seeds.subarray(i*4,i*4+4),i*8+3)
+let draw,dispose=()=>{}
+
+if(gl){
+  const vertex=`#version 300 es
+  precision highp float;
+  in vec3 aPosition;in vec4 aSeed;
+  uniform vec2 uProjection;uniform float uDpr;uniform float uGlow;uniform float uSparse;uniform float uTime;
+  out float vAlpha;out float vWarm;
+  void main(){
+    vec3 p=aPosition;
+    float angle=sin(uTime*.17)*.13;
+    p.xz=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p.xz;
+    p.y+=sin(uTime*10.+aSeed.w*30.)*.0025;
+    float depth=4.8/(4.8-p.z*.42);
+    gl_Position=vec4(p.xy*uProjection*depth,0.,1.);
+    if(uSparse>.5&&aSeed.w>.55)gl_Position=vec4(3.,3.,0.,1.);
+    float size=(1.2+aSeed.w*.8)*depth;
+    gl_PointSize=(uGlow>.5?size*4.:size)*uDpr;
+    vAlpha=(.33+aSeed.w*.42)*clamp(depth,.65,1.4);
+    vWarm=aSeed.w;
+  }`
+  const fragment=`#version 300 es
+  precision highp float;
+  uniform vec3 uColor;uniform vec3 uWarm;uniform float uGlow;
+  in float vAlpha;in float vWarm;out vec4 frag;
+  void main(){
+    vec2 p=gl_PointCoord*2.-1.;float r=dot(p,p);if(r>1.)discard;
+    float a=exp(-r*(uGlow>.5?4.:3.))*vAlpha*(uGlow>.5?.037:.82);
+    vec3 tint=mix(uColor,uWarm,pow(vWarm,7.)*.5);
+    frag=vec4(tint*a,a);
+  }`
+  const lineVertex=`#version 300 es
+  precision highp float;in vec3 aPosition;in float aLight;uniform vec2 uProjection;uniform float uTime;out float vLight;
+  void main(){vec3 p=aPosition;float angle=sin(uTime*.17)*.13;p.xz=mat2(cos(angle),-sin(angle),sin(angle),cos(angle))*p.xz;float depth=4.8/(4.8-p.z*.42);gl_Position=vec4(p.xy*uProjection*depth,0.,1.);vLight=aLight*depth;}`
+  const lineFragment=`#version 300 es
+  precision highp float;in float vLight;uniform vec3 uColor;out vec4 frag;void main(){frag=vec4(uColor*vLight,vLight);}`
+  function program(v,f){const p=gl.createProgram();for(const [type,source] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const shader=gl.createShader(type);gl.shaderSource(shader,source);gl.compileShader(shader);if(!gl.getShaderParameter(shader,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(shader));gl.attachShader(p,shader);gl.deleteShader(shader)}gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));return p}
+  const points=program(vertex,fragment),lines=program(lineVertex,lineFragment)
+  const uniforms=(p,names)=>Object.fromEntries(names.map(n=>[n,gl.getUniformLocation(p,n)]))
+  const p=uniforms(points,['uProjection','uDpr','uGlow','uSparse','uTime','uColor','uWarm'])
+  const l=uniforms(lines,['uProjection','uTime','uColor'])
+  const vao=gl.createVertexArray(),buffer=gl.createBuffer()
+  gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferData(gl.ARRAY_BUFFER,particleData,gl.DYNAMIC_DRAW)
+  for(const [name,size,offset] of [['aPosition',3,0],['aSeed',4,12]]){const loc=gl.getAttribLocation(points,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,32,offset)}
+  const lineVao=gl.createVertexArray(),lineBuffer=gl.createBuffer()
+  gl.bindVertexArray(lineVao);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuffer);gl.bufferData(gl.ARRAY_BUFFER,trailData,gl.DYNAMIC_DRAW)
+  for(const [name,size,offset] of [['aPosition',3,0],['aLight',1,12]]){const loc=gl.getAttribLocation(lines,name);gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,size,gl.FLOAT,false,16,offset)}
+  draw=()=>{
+    for(let i=0;i<flock.count;i++){
+      const j=i*3,k=i*8,seed=flock.seeds[i*4+3]
+      particleData.set(flock.positions.subarray(j,j+3),k)
+      const tail=Math.min(.085,.045+seed*.035),visible=seed>.62&&(!sparse||seed<.55)
+      trailData.set([flock.positions[j]-flock.velocities[j]*tail,flock.positions[j+1]-flock.velocities[j+1]*tail,flock.positions[j+2]-flock.velocities[j+2]*tail,0,flock.positions[j],flock.positions[j+1],flock.positions[j+2],visible?.12:0],k)
+    }
+    gl.viewport(0,0,canvas.width,canvas.height);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT)
+    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE)
+    gl.useProgram(lines);gl.bindVertexArray(lineVao);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,trailData)
+    gl.uniform2f(l.uProjection,2/worldWidth,2/worldHeight);gl.uniform1f(l.uTime,flock.time);gl.uniform3fv(l.uColor,color);gl.drawArrays(gl.LINES,0,flock.count*2)
+    gl.useProgram(points);gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buffer);gl.bufferSubData(gl.ARRAY_BUFFER,0,particleData)
+    gl.uniform2f(p.uProjection,2/worldWidth,2/worldHeight);gl.uniform1f(p.uDpr,dpr);gl.uniform1f(p.uSparse,sparse?1:0);gl.uniform1f(p.uTime,flock.time)
+    gl.uniform3fv(p.uColor,color);gl.uniform3fv(p.uWarm,warm)
+    gl.uniform1f(p.uGlow,1);gl.drawArrays(gl.POINTS,0,flock.count)
+    gl.uniform1f(p.uGlow,0);gl.drawArrays(gl.POINTS,0,flock.count)
+  }
+  dispose=()=>{gl.deleteBuffer(buffer);gl.deleteBuffer(lineBuffer);gl.deleteVertexArray(vao);gl.deleteVertexArray(lineVao);gl.deleteProgram(points);gl.deleteProgram(lines)}
+  canvas.dataset.renderer='webgl2'
+}else{
+  const ctx=canvas.getContext('2d');if(!ctx)throw Error('这个设备暂时无法显示鸟浪')
+  draw=()=>{ctx.clearRect(0,0,canvas.width,canvas.height);ctx.globalCompositeOperation='lighter';const tint=color.map(v=>Math.round(v*255)).join(',');for(let i=0;i<flock.count;i++){const j=i*3,seed=flock.seeds[i*4+3];if(sparse&&seed>.55)continue;const depth=4.8/(4.8-flock.positions[j+2]*.42);const x=canvas.width/2+flock.positions[j]*depth/worldWidth*canvas.width,y=canvas.height/2-flock.positions[j+1]*depth/worldHeight*canvas.height;ctx.fillStyle=`rgba(${tint},${.3+seed*.35})`;ctx.beginPath();ctx.arc(x,y,(.65+seed*.3)*dpr*depth,0,Math.PI*2);ctx.fill()}}
+  canvas.dataset.renderer='canvas2d'
+}
+function resize(){const rect=canvas.getBoundingClientRect();width=rect.width;height=rect.height;dpr=Math.min(devicePixelRatio||1,1.75);canvas.width=Math.round(width*dpr);canvas.height=Math.round(height*dpr);worldWidth=Math.max(5.8,5.2*width/height);worldHeight=worldWidth*height/width;requestFrame()}
+function requestFrame(){if(!frame&&active)frame=requestAnimationFrame(tick)}
+function tick(timestamp){frame=null;if(!active)return;const dt=Math.min((timestamp-lastTime)/1000,1/30);if(timestamp-lastDraw>=1000/45){lastTime=timestamp;lastDraw=timestamp;if(!paused)flock.step(dt,leader);color=color.map((v,i)=>v+(targetColor[i]-v)*(1-Math.exp(-Math.max(dt,.016)*2)));draw();frames++;canvas.dataset.time=flock.time.toFixed(3);canvas.dataset.frames=String(frames);canvas.dataset.following=String(leader.active);if(paused&&color.every((v,i)=>Math.abs(v-targetColor[i])<.001))return}requestFrame()}
+function setPalette(name){if(!(name in palettes))return;palette=name;targetColor=hex(palettes[name][0]);warm=hex(palettes[name][1]);document.documentElement.style.setProperty('--accent',palettes[name][0]);for(const b of document.querySelectorAll('[data-palette]'))b.setAttribute('aria-pressed',String(b.dataset.palette===name));requestFrame()}
+function setPaused(value){paused=Boolean(value);$('#pause').textContent=paused?'继续':'停留';$('#pause').setAttribute('aria-pressed',String(paused));lastTime=performance.now();requestFrame()}
+function release(){leader.active=false;document.body.classList.remove('following');$('#instruction').innerHTML='把鼠标带进光里，轻轻移动。<small>触屏可拖动 · 空格暂停</small>';requestFrame()}
+function move(x,y){leader.active=true;leader.x=Math.max(-worldWidth/2+1.35,Math.min(worldWidth/2-1.35,(x/width-.5)*worldWidth));leader.y=Math.max(-worldHeight/2+.85,Math.min(worldHeight/2-.85,(.5-y/height)*worldHeight));$('#leader').style.left=`${x}px`;$('#leader').style.top=`${y}px`;document.body.classList.add('following');$('#instruction').innerHTML='你牵引方向，它们保留节奏。<small>移开鼠标，让它们自在流动</small>';requestFrame()}
+canvas.addEventListener('pointermove',e=>{if(e.pointerType==='mouse'||e.buttons)move(e.clientX,e.clientY)})
+canvas.addEventListener('pointerdown',e=>{canvas.setPointerCapture(e.pointerId);move(e.clientX,e.clientY)})
+canvas.addEventListener('pointerup',e=>{if(e.pointerType!=='mouse')release()})
+canvas.addEventListener('pointerleave',release);canvas.addEventListener('pointercancel',release);window.addEventListener('blur',release)
+canvas.addEventListener('keydown',e=>{if(e.key.startsWith('Arrow')){e.preventDefault();const dx=e.key==='ArrowRight'?35:e.key==='ArrowLeft'?-35:0,dy=e.key==='ArrowDown'?35:e.key==='ArrowUp'?-35:0;move((leader.x/worldWidth+.5)*width+dx,(.5-leader.y/worldHeight)*height+dy)}})
+window.addEventListener('keydown',e=>{if(e.code==='Space'&&!['BUTTON','INPUT'].includes(e.target.tagName)){e.preventDefault();setPaused(!paused)}if(e.key==='Escape')release()})
+for(const b of document.querySelectorAll('[data-palette]'))b.addEventListener('click',()=>setPalette(b.dataset.palette))
+$('#pause').addEventListener('click',()=>setPaused(!paused))
+$('#density').addEventListener('click',()=>{sparse=!sparse;$('#density').textContent=sparse?'恢复密度':'更疏朗';$('#density').setAttribute('aria-pressed',String(sparse));requestFrame()})
+$('#about-button').addEventListener('click',()=>{release();$('#about').showModal()})
+$('#fullscreen').addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{$('#instruction').textContent='这个浏览器暂不支持全屏，仍可在当前窗口体验。'}})
+$('#download').addEventListener('click',async()=>{try{let html;if(location.protocol==='file:')html=document.documentElement.outerHTML;else{const response=await fetch('./murmuration.html');if(!response.ok)throw Error();html=await response.text()}const doc=new DOMParser().parseFromString(html,'text/html');doc.querySelector('#about').removeAttribute('open');doc.querySelector('#study-settings')?.remove();doc.body.classList.remove('following');const settings=doc.createElement('script');settings.id='study-settings';settings.type='application/json';settings.textContent=JSON.stringify({palette});doc.head.append(settings);const content='<!doctype html>\n'+doc.documentElement.outerHTML;if(window.webkit?.messageHandlers?.wildlinkDownload){window.webkit.messageHandlers.wildlinkDownload.postMessage({name:'鸟浪-鼠标伴侣.html',content});return}const url=URL.createObjectURL(new Blob([content],{type:'text/html;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='鸟浪-鼠标伴侣.html';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}catch{$('#instruction').textContent='暂时无法保存，可继续在此体验。'}})
+document.addEventListener('visibilitychange',()=>{active=!document.hidden;if(!active&&frame){cancelAnimationFrame(frame);frame=null}else{lastTime=performance.now();requestFrame()}})
+reduced.addEventListener('change',e=>setPaused(e.matches))
+window.addEventListener('pagehide',()=>{active=false;if(frame)cancelAnimationFrame(frame);dispose()},{once:true})
+window.addEventListener('resize',resize)
+window.murmuration=Object.freeze({setPalette,pause:()=>setPaused(!paused),release,snapshot:()=>({ready:document.documentElement.dataset.ready,renderer:canvas.dataset.renderer,frames,time:flock.time,paused,palette,sparse,following:leader.active,count:flock.count,bounds:flock.bounds()})})
+resize();setPalette(palette);setPaused(paused);document.documentElement.dataset.ready='true'
+
+</script>
+</body></html>

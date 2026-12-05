@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#090e12"><title>鸟浪 · Murmuration / WildLink</title><meta name="description" content="把鼠标带进光里，牵起一场鸟浪。WildLink 交互艺术试样。"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Ccircle cx='15' cy='15' r='3' fill='%23bad9d3'/%3E%3C/svg%3E"><link rel="stylesheet" href="./murmuration.css"></head>
+<body>
+<main id="sky"><canvas id="flock-canvas" tabindex="0" aria-label="鸟浪画布。移动鼠标或拖动手指牵引；方向键牵引，Esc 放手，空格暂停。"></canvas><div class="wash" aria-hidden="true"></div><div id="leader" aria-hidden="true"><span></span></div></main>
+<header><a class="signature" href="./">W I L D L I N K <span>遥远又亲密</span></a><span class="study">FIELD STUDY 04 <i>／</i> MURMURATION</span><button id="about-button" class="text-button">关于这场鸟浪 <span>↗</span></button></header>
+<section class="introduction" aria-label="鸟浪"><p>让远方，掠过指尖。</p><h1>鸟浪<span>Murmuration</span></h1></section>
+<div class="instruction" aria-live="polite"><span class="line"></span><p id="instruction">把鼠标带进光里，轻轻移动。<small>触屏可拖动 · 空格暂停</small></p></div>
+<footer><div class="palettes" role="group" aria-label="鸟浪光色"><button data-palette="tide" aria-pressed="true"><i style="--swatch:#b0dcd6"></i>月潮</button><button data-palette="forest" aria-pressed="false"><i style="--swatch:#a7c7a1"></i>林间</button><button data-palette="dusk" aria-pressed="false"><i style="--swatch:#dfb89b"></i>暮光</button></div><div class="controls"><button id="density" aria-pressed="false">更疏朗</button><button id="pause" aria-pressed="false">停留</button><button id="fullscreen">沉浸观看 <span>↗</span></button></div></footer>
+<p class="caption">群形与光色为艺术模拟 <span>／</span> 尚未连接实时动物数据</p>
+<dialog id="about"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><p class="eyebrow">A DISTANT LIFE, A SHARED CURRENT</p><h2>你牵引方向，<br>它们保留自己的节奏。</h2><p>一群远处的微小光点，展开、折返、汇合。鼠标进入后，方向沿着鸟群逐渐传递；移开后，它们重新回到自己的流动中。</p><p>这是独立的网页交互小样。群形来自开源群集算法与原创流场，不是对真实鸟群位置的重建。当前光色可手动体验，尚未连接动物轨迹。</p><p>参考并改编 Three.js 的 MIT 鸟群规则；使用 genart-ops 生成艺术技能指导。没有外部图片、网络字体或运行时网络请求。</p><p><a href="https://github.com/mrdoob/three.js/blob/dev/examples/webgl_gpgpu_birds.html" target="_blank" rel="noopener">开源算法 ↗</a> <a href="https://github.com/0xDarkMatter/claude-mods/tree/main/skills/genart-ops" target="_blank" rel="noopener">生成艺术技能 ↗</a></p><button id="download" class="download">保存这场鸟浪 ↓</button></dialog>
+<script type="module" src="./murmuration.js"></script>
+</body></html>
