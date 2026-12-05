@@ -15,21 +15,23 @@
 @media(max-width:360px){.header{padding-inline:21px}.header .quiet-button{font-size:8px}h1{font-size:28px}.field{min-height:640px}.journey-picker button{font-size:8px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
+.header-actions{display:flex;align-items:center;gap:28px}.header-actions #flock[aria-pressed=true]{color:#dce7d9}@media(max-width:700px){.header-actions{gap:15px}.header-actions .quiet-button{font-size:9px;letter-spacing:0}.header-actions .quiet-button span{margin-left:5px}}
+
 </style>
 </head>
 <body>
-  <header class="header"><a class="wordmark" href="./">W I L D L I N K <span>野外来客</span></a><button id="about-open" class="quiet-button">这束光，来自哪里 <span aria-hidden="true">↗</span></button></header>
+  <header class="header"><a class="wordmark" href="./">W I L D L I N K <span>野外来客</span></a><div class="header-actions"><button id="flock" class="quiet-button" aria-pressed="false">与鸟群同行</button><button id="about-open" class="quiet-button">这束光，来自哪里 <span aria-hidden="true">↗</span></button></div></header>
   <main class="field" aria-label="微光生命体">
     <div class="atmosphere" aria-hidden="true"></div>
-    <div class="overture"><p class="edition">STUDY 02 — A DISTANT PRESENCE</p><h1>远方，<br>有生命正在经过。</h1><p class="intro">留一点光，感知彼此。</p></div>
+    <div class="overture"><p class="edition">STUDY 03 — A DISTANT PRESENCE</p><h1>远方，<br>有生命正在经过。</h1><p class="intro">留一点光，感知彼此。</p></div>
     <button id="presence" class="presence" aria-label="触碰这束微光，去下一处远方"><canvas id="light" aria-hidden="true"></canvas></button>
-    <p class="whisper" id="whisper" aria-live="polite">它还没有名字，只有一点光。</p>
+    <p class="whisper" id="whisper" aria-live="polite">它一直在飞，远方也一直在发生。</p>
     <div class="desktop-caption"><span id="desktop-place">远方 · 湿地</span><small id="desktop-source">模拟旅程</small></div>
     <div class="field-notes"><span class="coordinate-mark" aria-hidden="true">＋</span><div><p id="environment">湿地</p><p id="environment-note">水边的一点青，慢慢抵达这里。</p></div><span id="station-number">01 / 05</span></div>
   </main>
   <footer class="footer"><div class="journey-picker" role="group" aria-label="选择远方的环境" id="stops"></div><div class="footer-actions"><button id="pause" class="quiet-button" aria-pressed="false">安静停留</button><button id="desktop-open" class="quiet-button">让它留在桌面 <span aria-hidden="true">↗</span></button></div><p class="source-line" id="source-line">原创模拟旅程 · 非实时动物信号</p></footer>
-  <dialog id="about" aria-labelledby="about-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><p class="edition">THE DISTANCE BETWEEN TWO LIVES</p><h2 id="about-title">很远，也可以很近。</h2><p>没有眼睛，也没有一种确定的形状。它是一团微小的光，在聚散之间，保留一点飞行的记忆。</p><p>你靠近，它轻轻舒展；你触碰，远方的颜色缓慢抵达。光的运动是原创艺术表达，不是动物的心跳或情绪测量。</p><div class="source-detail"><strong id="source-title">此刻连接：原创模拟旅程</strong><p id="source-description">这一版用虚构旅程试验“远方生命的感知”。没有连接实时追踪，没有自动识别地形。你看到的环境与颜色均为示范。</p><p id="source-credit">WildLink contributors · CC0-1.0</p></div><label class="import-label">换成你有权使用的旅程<input id="journey-file" type="file" accept=".json,application/json"></label><p id="import-status" role="status"></p><p><a class="subtle-link" href="https://github.com/Erisx666/wildlink" target="_blank" rel="noopener noreferrer">开源代码 · AI Skill · 数据格式 ↗</a></p></dialog>
-  <dialog id="take-home" aria-labelledby="home-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><p class="edition">A PRESENCE ON YOUR DESKTOP</p><h2 id="home-title">让微光，留在桌面。</h2><p>透明、无边框。没有浏览器窗口，也没有背景卡片。可以拖动到桌角，其他地方继续照常工作。</p><a id="mac-download" class="download-link" href="https://erisx666.github.io/wildlink/wildlink-macos.zip" download>下载 Mac 透明桌宠 <span>↓</span></a><p class="fine-print">本机原型，尚未经过 Apple 公证。需要 macOS 13 或更新版本。解压后打开 App，菜单栏里的微光图标可以换颜色、暂停或退出。</p><button id="download-html" class="quiet-button">也可以下载离线艺术小窗 ↓</button></dialog>
+  <dialog id="about" aria-labelledby="about-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><p class="edition">THE DISTANCE BETWEEN TWO LIVES</p><h2 id="about-title">很远，也可以很近。</h2><p>没有眼睛，也没有一种确定的形状。它是一束持续飞行的微光。翼尖留下短暂光痕，也可以有五位远近不同的同行者。</p><p>你靠近，飞行轻轻偏转；你触碰，远方的颜色缓慢抵达。光的运动是原创艺术表达，不是动物的心跳或情绪测量。</p><button id="definition" class="quiet-button" aria-pressed="false">清晰轮廓 · 已关闭</button><p class="fine-print">花背景或浅色桌面可开启清晰轮廓：光丝保留柔和，细薄暗边帮助你看见它，不读取桌面内容。</p><div class="source-detail"><strong id="source-title">此刻连接：原创模拟旅程</strong><p id="source-description">这一版用虚构旅程试验“远方生命的感知”。没有连接实时追踪，没有自动识别地形。你看到的环境与颜色均为示范。</p><p id="source-credit">WildLink contributors · CC0-1.0</p></div><label class="import-label">换成你有权使用的旅程<input id="journey-file" type="file" accept=".json,application/json"></label><p id="import-status" role="status"></p><p><a class="subtle-link" href="https://github.com/Erisx666/wildlink" target="_blank" rel="noopener noreferrer">开源代码 · AI Skill · 数据格式 ↗</a></p></dialog>
+  <dialog id="take-home" aria-labelledby="home-title"><form method="dialog"><button class="close" aria-label="关闭">×</button></form><p class="edition">A PRESENCE ON YOUR DESKTOP</p><h2 id="home-title">让微光，留在桌面。</h2><p>透明、无边框。没有浏览器窗口，也没有背景卡片。可以拖动到桌角，其他地方继续照常工作。</p><a id="mac-download" class="download-link" href="https://erisx666.github.io/wildlink/wildlink-macos.zip" download>下载 Mac 透明桌宠 <span>↓</span></a><p class="fine-print">本机原型，尚未经过 Apple 公证。当前下载包适用于 Apple Silicon Mac，macOS 13 或更新版本。解压后打开 App，菜单栏里的微光图标可以选择独飞或鸟群、切换清晰轮廓、换颜色、暂停或退出。</p><button id="download-html" class="quiet-button">也可以下载离线艺术小窗 ↓</button></dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <script type="module">
 const HABITATS = Object.freeze({
@@ -163,49 +165,56 @@ function makeLightParticles(count = 16000, seed = 7041) {
   return data
 }
 
+// One lead bird and five companions, arranged in depth rather than a flat row.
+function flightPose(time, index = 0, flock = false) {
+  const formation = [[0,-.05,.58,0],[-1.55,.62,.27,1.2],[1.48,.58,.31,3.6],[-1.02,-.86,.4,2.7],[1.42,-.94,.29,4.3],[.18,1.12,.21,5.6]]
+  const [x,y,size,phase] = flock ? formation[index] : [0,0,.91,0]
+  return { x:x+Math.sin(time*.57+phase)*.1*size, y:y+Math.sin(time*.83+phase)*.11*size,
+    size, phase, bank:Math.sin(time*.71+phase)*.085, flap:Math.sin(time*4.6+phase)*.53 }
+}
+
+const FLIGHT_GLSL = `
+float bankAt(float t,float phase){return sin(t*.71+phase)*.085;}
+vec2 rotate(vec2 p,float angle){float c=cos(angle),s=sin(angle);return mat2(c,s,-s,c)*p;}
+float flapAt(float t,float phase){return sin(t*4.6+phase)*.53;}
+`
+
 const POINT_VERTEX = `#version 300 es
 precision highp float;
 in vec3 aOrb;
 in vec3 aFlight;
 in vec2 aSeed;
 uniform float uTime;
-uniform float uMorph;
 uniform float uScale;
 uniform float uDpr;
 uniform float uTouch;
 uniform vec2 uAspect;
 uniform vec2 uPointer;
+uniform vec4 uBirds[6];
 out float vLight;
 out float vWarmth;
-out float vDepth;
+${FLIGHT_GLSL}
 void main() {
-  vec3 bird=aFlight;
-  float wing=pow(abs(bird.x)/2.3,1.35);
-  bird.y += wing*(sin(uTime*.73)*.17);
-  bird.z += wing*sin(uTime*.73+.5)*.18;
-  vec3 p=mix(aOrb,bird,uMorph);
-  float flow=uTime*.17+aSeed.x*6.283;
-  p += vec3(sin(flow+p.y*2.),cos(flow*.81+p.x*2.),sin(flow*.6+p.z))*mix(.045,.028,uMorph);
-  float turn=sin(uTime*.12)*.15+uPointer.x*.12;
-  p.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*p.xz;
-  float bank=sin(uTime*.23)*.035+uPointer.x*.025;
-  p.xy=mat2(cos(bank),-sin(bank),sin(bank),cos(bank))*p.xy;
-  p.xy += uPointer*.035;
-  p *= 1.+sin(uTime*.64)*.025+uTouch*.025;
-  float perspective=3./(3.-p.z*.38);
-  gl_Position=vec4(p.xy*perspective*uAspect*uScale,0.,1.);
+  vec4 bird=uBirds[gl_InstanceID];
+  vec3 p=aFlight;
+  float wing=pow(abs(p.x)/2.3,1.35);
+  p.y+=wing*flapAt(uTime,bird.w);
+  p.z+=wing*cos(uTime*4.6+bird.w)*.24;
+  float flow=uTime*.63+aSeed.x*6.283;
+  p+=vec3(sin(flow+p.y*2.),cos(flow*.81+p.x*2.),sin(flow*.6+p.z))*.024;
+  p.xy=rotate(p.xy,bankAt(uTime,bird.w)+uPointer.x*.025);
+  p.xy=p.xy*bird.z+bird.xy+uPointer*.025;
+  gl_Position=vec4(p.xy*uAspect*uScale,0.,1.);
   float rare=pow(aSeed.y,52.);
-  gl_PointSize=(1.25+aSeed.x*1.3+rare*2.2+max(0.,-.1-p.z)*1.6)*uDpr;
-  vLight=(.055+rare*.4)*(1.+p.z*.27)*( .88+.12*sin(uTime*.6+aSeed.x*21.));
+  gl_PointSize=(1.1+aSeed.x+rare*1.8)*uDpr*sqrt(bird.z);
+  vLight=(.045+rare*.28)*(.8+bird.z*.2);
   vWarmth=aSeed.x;
-  vDepth=p.z;
 }`
 
 const POINT_FRAGMENT = `#version 300 es
 precision highp float;
 in float vLight;
 in float vWarmth;
-in float vDepth;
 uniform vec3 uColor;
 out vec4 frag;
 void main() {
@@ -242,60 +251,88 @@ in vec2 vUv;
 uniform sampler2D uImage;
 uniform sampler2D uBloom;
 uniform vec2 uStep;
-uniform float uDesktop;
-uniform float uMorph;
+uniform float uClear;
 uniform float uTime;
 uniform vec3 uColor;
 uniform vec2 uProjection;
+uniform vec2 uPointer;
+uniform vec4 uBirds[6];
+uniform int uCount;
+uniform float uTrails;
 out vec4 frag;
-void main(){
-  vec4 base=texture(uImage,vUv);
-  vec4 halo=texture(uBloom,vUv)*.227027;
-  halo+=(texture(uBloom,vUv+uStep*1.384615)+texture(uBloom,vUv-uStep*1.384615))*.316216;
-  halo+=(texture(uBloom,vUv+uStep*3.230769)+texture(uBloom,vUv-uStep*3.230769))*.070270;
-  vec2 xy=(vUv*2.-1.)/uProjection;
+${FLIGHT_GLSL}
+// Narrow luminous filaments sit inside a translucent dark rim. The rim follows
+// the bird, so busy/white wallpapers need neither screen capture nor a panel.
+vec4 birdLight(vec2 world,vec4 bird,float t,float age){
+  vec2 xy=(world-bird.xy-uPointer*.025)/bird.z;
+  xy=rotate(xy,-bankAt(t,bird.w)-uPointer.x*.025);
+  xy.y+=age*.32;
+  xy.x+=age*.07;
+  if(abs(xy.x)>2.65||abs(xy.y)>1.6)return vec4(0.);
   float span=abs(xy.x)/2.25;
   float taper=exp(-pow(span,6.)*2.3);
   float bow=.11+sin(span*2.8)*.43-span*.3;
-  bow+=sin(uTime*.73)*pow(span,1.35)*.16;
-  float veil=0.;
-  float thread=0.;
-  for(int i=0;i<7;i++){
-    float f=float(i)/6.;
-    float line=bow+(f-.5)*(.38-.19*min(span,1.));
-    line+=sin(xy.x*2.7+f*4.5+uTime*.13)*.043;
+  bow+=flapAt(t,bird.w)*pow(span,1.35);
+  float veil=0.,thread=0.;
+  for(int i=0;i<5;i++){
+    float f=float(i)/4.;
+    float line=bow+(f-.5)*(.29-.14*min(span,1.));
+    line+=sin(xy.x*2.7+f*4.5+t*.43)*.028;
     float dist=xy.y-line;
-    float sweep=.48+.52*sin(xy.x*2.2+f*2.7+uTime*.21);
-    veil+=exp(-pow(dist/(.055+f*.016),2.))*taper*sweep*.045;
-    thread+=exp(-pow(dist/.006,2.))*taper*sweep*.024;
+    float sweep=.65+.35*sin(xy.x*2.2+f*2.7+t*.61);
+    veil+=exp(-pow(dist/(.04+f*.012),2.))*taper*sweep*.085;
+    thread+=exp(-pow(dist/.009,2.))*taper*sweep*.065;
   }
-  float core=exp(-dot(xy,xy)*35.);
-  float orb=exp(-dot(xy,xy)*9.)*.33+exp(-dot(xy,xy)*55.)*.22;
-  float flight=veil+thread+core*.16;
-  float density=mix(orb,flight,uMorph);
-  float haze=exp(-dot(xy,xy)*2.3)*.025;
-  vec3 pearl=mix(uColor,vec3(.99,.98,.92),.48);
-  vec3 radiance=pearl*(density*3.6+haze*1.3)+uColor*halo.rgb*.5;
-  radiance+=base.rgb*.16;
-  float alpha=clamp(density*3.0+haze*1.3+halo.a*.18+base.a*.08,0.,.76);
-  frag=vec4(min(radiance,vec3(alpha)),alpha);
+  float body=exp(-pow(xy.x/.1,2.)-pow((xy.y+.02)/.29,2.));
+  float core=exp(-dot(xy-vec2(0.,.1),xy-vec2(0.,.1))*65.);
+  float density=veil+thread+body*.19+core*.08;
+  float lightAlpha=1.-exp(-density*mix(3.5,5.8,uClear));
+  vec3 pearl=mix(uColor,vec3(1.,.99,.94),.28+min(thread*1.2,.36));
+  float contour=exp(-pow((xy.y-bow)/.19,2.))*taper+body*.38;
+  float rim=clamp(contour*.48*uClear,0.,.5);
+  float alpha=lightAlpha+rim*(1.-lightAlpha);
+  vec3 rgb=pearl*lightAlpha+vec3(.012,.022,.03)*rim*(1.-lightAlpha);
+  return vec4(rgb,alpha);
+}
+void main(){
+  vec2 world=(vUv*2.-1.)/uProjection;
+  vec4 result=vec4(0.);
+  // The previous wing poses dissolve within 0.36 seconds, with no persistent
+  // framebuffer accumulation or rectangular haze around the desktop window.
+  for(int i=0;i<6;i++){
+    if(i>=uCount)break;
+    for(int j=3;j>=0;j--){
+      float age=float(j)*.12;
+      vec4 bird=birdLight(world,uBirds[i],uTime-age,age);
+      float weight=j==0?1.:uTrails*(j==1?.17:j==2?.085:.035);
+      bird*=weight;
+      result=bird+result*(1.-bird.a);
+    }
+  }
+  vec4 halo=texture(uBloom,vUv)*.227027;
+  halo+=(texture(uBloom,vUv+uStep*1.384615)+texture(uBloom,vUv-uStep*1.384615))*.316216;
+  halo+=(texture(uBloom,vUv+uStep*3.230769)+texture(uBloom,vUv-uStep*3.230769))*.070270;
+  vec4 base=texture(uImage,vUv);
+  float sparkleAlpha=clamp(halo.a*.17+base.a*.11,0.,.2);
+  vec3 sparkle=min(uColor*halo.rgb*.25+base.rgb*.15,vec3(sparkleAlpha));
+  result.rgb+=sparkle*(1.-result.a);
+  result.a+=sparkleAlpha*(1.-result.a);
+  frag=vec4(min(result.rgb,vec3(result.a)),result.a);
 }`
 
-function createLivingLight(canvas, { desktop = false, reducedMotion = false, still = null } = {}) {
-  const particles = makeLightParticles(desktop ? 18000 : 36000)
+function createLivingLight(canvas, { desktop = false, reducedMotion = false, still = null, flock = false, definition = desktop, phase = 0, forceCanvas = false } = {}) {
+  const particles = makeLightParticles(desktop ? 9000 : 14000)
   let color = [.63, .79, .77]
   let targetColor = [...color]
   let pointer = [0, 0]
   let touch = 0
-  let lastTouch = -100
   let frame = null
   let lastFrame = 0
-  let elapsed = 0
+  let elapsed = Number.isFinite(phase) ? phase : 0
   let active = true
   let paused = false
-  let morph = 0
   let gl
-  try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }) } catch { /* The same geometry has a 2D fallback. */ }
+  try { if(!forceCanvas)gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }) } catch { /* The same geometry has a 2D fallback. */ }
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
   let draw, resize, dispose
 
@@ -318,9 +355,9 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
     const blur = program(FULL_VERTEX, BLUR_FRAGMENT)
     const composite = program(FULL_VERTEX, COMPOSITE_FRAGMENT)
     const uniforms = (p, names) => Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(p, name)]))
-    const p = uniforms(points, ['uTime','uMorph','uScale','uDpr','uTouch','uAspect','uPointer','uColor'])
+    const p = uniforms(points, ['uTime','uScale','uDpr','uTouch','uAspect','uPointer','uColor','uBirds[0]'])
     const b = uniforms(blur, ['uImage','uStep'])
-    const c = uniforms(composite, ['uImage','uBloom','uStep','uDesktop','uMorph','uTime','uColor','uProjection'])
+    const c = uniforms(composite, ['uImage','uBloom','uStep','uClear','uTime','uColor','uProjection','uBirds[0]','uCount','uPointer','uTrails'])
     const buffer = gl.createBuffer()
     const vao = gl.createVertexArray()
     const emptyVao = gl.createVertexArray()
@@ -329,6 +366,7 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
     gl.bufferData(gl.ARRAY_BUFFER, particles, gl.STATIC_DRAW)
     for (const [name, size, offset] of [['aOrb',3,0],['aFlight',3,12],['aSeed',2,24]]) {
       const location = gl.getAttribLocation(points, name)
+      if (location < 0) continue
       gl.enableVertexAttribArray(location)
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, 32, offset)
     }
@@ -359,7 +397,10 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
     }
     draw = () => {
       const aspect = canvas.width / canvas.height
-      const scale = desktop ? .46 : .42
+      const scale = flock ? .37 : desktop ? .46 : .42
+      const birds = Array.from({length:flock?6:1},(_,i)=>flightPose(elapsed,i,flock))
+      const birdUniforms = new Float32Array(24)
+      birds.forEach((bird,i)=>birdUniforms.set([bird.x,bird.y,bird.size,bird.phase],i*4))
       gl.viewport(0,0,canvas.width,canvas.height)
       gl.bindFramebuffer(gl.FRAMEBUFFER, targets[0].fbo)
       gl.clearColor(0,0,0,0)
@@ -369,14 +410,14 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
       gl.useProgram(points)
       gl.bindVertexArray(vao)
       gl.uniform1f(p.uTime, elapsed)
-      gl.uniform1f(p.uMorph, morph)
       gl.uniform1f(p.uScale, scale)
       gl.uniform1f(p.uDpr, dpr * Math.max(.8, Math.min(canvas.width,canvas.height)/dpr/410))
       gl.uniform1f(p.uTouch, touch)
       gl.uniform2f(p.uAspect, Math.min(1,1/aspect),Math.min(1,aspect))
       gl.uniform2f(p.uPointer, pointer[0],pointer[1])
       gl.uniform3fv(p.uColor, color)
-      gl.drawArrays(gl.POINTS,0,particles.length/8)
+      gl.uniform4fv(p['uBirds[0]'],birdUniforms)
+      gl.drawArraysInstanced(gl.POINTS,0,particles.length/8,birds.length)
       gl.disable(gl.BLEND)
       gl.bindVertexArray(emptyVao)
       gl.bindFramebuffer(gl.FRAMEBUFFER,targets[1].fbo)
@@ -395,8 +436,11 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
       gl.uniform1i(c.uImage,0)
       gl.uniform1i(c.uBloom,1)
       gl.uniform2f(c.uStep,0,3/canvas.height)
-      gl.uniform1f(c.uDesktop,desktop ? 1 : 0)
-      gl.uniform1f(c.uMorph,morph)
+      gl.uniform1f(c.uClear,definition ? 1 : 0)
+      gl.uniform1i(c.uCount,birds.length)
+      gl.uniform4fv(c['uBirds[0]'],birdUniforms)
+      gl.uniform2fv(c.uPointer,pointer)
+      gl.uniform1f(c.uTrails,reducedMotion ? 0 : 1)
       gl.uniform1f(c.uTime,elapsed)
       gl.uniform3fv(c.uColor,color)
       gl.uniform2f(c.uProjection,Math.min(1,1/aspect)*scale,Math.min(1,aspect)*scale)
@@ -418,15 +462,29 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
     }
     draw = () => {
       ctx.clearRect(0,0,canvas.width,canvas.height)
-      const scale = Math.min(canvas.width,canvas.height) * (desktop ? .33 : .26)
-      ctx.globalCompositeOperation = 'lighter'
-      const tint = color.map((v) => Math.round(v*255)).join(',')
-      for (let i=0;i<particles.length;i+=32) {
-        const x=particles[i]*(1-morph)+particles[i+3]*morph
-        const y=particles[i+1]*(1-morph)+particles[i+4]*morph
-        const z=particles[i+2]*(1-morph)+particles[i+5]*morph
-        ctx.fillStyle=`rgba(${tint},${.045+particles[i+7]*.07})`
-        ctx.beginPath();ctx.arc(canvas.width/2+x*scale,canvas.height/2-y*scale,1.1+Math.max(0,z),0,Math.PI*2);ctx.fill()
+      const scale=Math.min(canvas.width,canvas.height)*(flock?.185:desktop?.23:.21)
+      const tint=color.map(v=>Math.round(v*255)).join(',')
+      for(let birdIndex=0;birdIndex<(flock?6:1);birdIndex++) {
+        const bird=flightPose(elapsed,birdIndex,flock)
+        for(let ghost=reducedMotion?0:3;ghost>=0;ghost--) {
+          const age=ghost*.12,t=elapsed-age
+          ctx.save();ctx.translate(canvas.width/2+bird.x*scale,canvas.height/2-bird.y*scale)
+          ctx.rotate(-flightPose(t,birdIndex,flock).bank)
+          ctx.scale(bird.size*scale,-bird.size*scale)
+          const opacity=ghost===0?1:ghost===1?.17:ghost===2?.085:.035
+          for(let line=0;line<5;line++) {
+            ctx.beginPath()
+            for(let step=0;step<=100;step++) {
+              const x=(step/100*2-1)*2.25,span=Math.abs(x)/2.25
+              const y=.11+Math.sin(span*2.8)*.43-span*.3+Math.sin(t*4.6+bird.phase)*.53*Math.pow(span,1.35)+(line/4-.5)*(.29-.14*span)-age*.32
+              if(step===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+            }
+            ctx.lineWidth=.027;ctx.strokeStyle=`rgba(${tint},${opacity*.8})`
+            ctx.shadowColor=definition?'rgba(0,10,18,.9)':`rgba(${tint},.4)`
+            ctx.shadowBlur=definition?2:6;ctx.stroke()
+          }
+          ctx.restore()
+        }
       }
     }
     dispose = () => {}
@@ -440,15 +498,13 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
       const delta = Math.min((timestamp-lastFrame)/1000,.05)
       lastFrame = timestamp
       if (!paused && !reducedMotion && !still) elapsed += delta
-      const cycle = .5-.5*Math.cos(Math.max(0,elapsed-2)*.19)
-      const responding = Math.max(0,1-(elapsed-lastTouch)/7)
-      const targetMorph = still === 'bird' ? 1 : still === 'orb' ? 0 : reducedMotion ? .38 : Math.max(Math.pow(cycle,1.6),responding*.85,touch*.6)
-      morph += (targetMorph-morph)*Math.min(1,delta*1.8)
-      if (still) morph=targetMorph
       color = color.map((v,i)=>v+(targetColor[i]-v)*Math.min(1,delta*.65))
       draw()
-      canvas.dataset.form = morph < .2 ? 'light' : morph > .8 ? 'flight' : 'forming'
-      if ((reducedMotion || paused || still) && Math.abs(targetMorph-morph)<.001 && color.every((v,i)=>Math.abs(v-targetColor[i])<.001)) return
+      canvas.dataset.form = 'flight'
+      canvas.dataset.flock = String(flock)
+      canvas.dataset.definition = definition ? 'clear' : 'soft'
+      canvas.dataset.flightTime = elapsed.toFixed(3)
+      if ((reducedMotion || paused || still) && color.every((v,i)=>Math.abs(v-targetColor[i])<.001)) return
     }
     frame=requestAnimationFrame(tick)
   }
@@ -459,8 +515,10 @@ function createLivingLight(canvas, { desktop = false, reducedMotion = false, sti
   return {
     setColor(hex) { if (!/^#[\da-f]{6}$/i.test(hex)) return; targetColor=[1,3,5].map((i)=>parseInt(hex.slice(i,i+2),16)/255); if (!frame && active) frame=requestAnimationFrame(tick) },
     setPointer(x,y,proximity) { pointer=[clamp(x,-1,1),clamp(y,-1,1)];touch=clamp(proximity,0,1);if(!frame&&active)frame=requestAnimationFrame(tick) },
-    respond() { lastTouch=elapsed;if(!frame&&active)frame=requestAnimationFrame(tick) },
-    setPaused(value) { paused=value },
+    respond() {if(!frame&&active)frame=requestAnimationFrame(tick) },
+    setFlock(value) { flock=Boolean(value);if(!frame&&active)frame=requestAnimationFrame(tick) },
+    setDefinition(value) { definition=Boolean(value);if(!frame&&active)frame=requestAnimationFrame(tick) },
+    setPaused(value) { paused=Boolean(value);if(!frame&&active){lastFrame=performance.now();frame=requestAnimationFrame(tick)} },
     setActive(value) { active=value;if(!value&&frame){cancelAnimationFrame(frame);frame=null}else if(value&&!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick)} },
     destroy() { active=false;if(frame)cancelAnimationFrame(frame);observer.disconnect();dispose() },
   }
@@ -482,7 +540,7 @@ const colors = { wetland: '#73cdb2', ocean: '#72a9df', forest: '#89bc77', grassl
 let journey = validateJourney(DEMO)
 let usingDemo = true
 let index = 0
-let paused = reducedMotion.matches
+let paused = reducedMotion.matches || parameters.get('reduced')==='1'
 let signal
 let channel
 let toastTimer, whisperTimer, touchTimer
@@ -490,6 +548,14 @@ let pointerDown = null
 let moved = false
 let nativeDragging = false
 let light
+let flock = parameters.get('flock') === '1'
+let definition = desktop
+try {
+  const saved=JSON.parse(localStorage.getItem('wildlink-flight') || '{}')
+  flock=parameters.has('flock') ? flock : saved.flock===true
+  definition=typeof saved.definition==='boolean' ? saved.definition : desktop
+} catch { /* Storage is optional for offline companions. */ }
+if(parameters.has('definition'))definition=parameters.get('definition')==='clear'
 
 try {
   const settings = $('#wildlink-settings')
@@ -497,6 +563,8 @@ try {
     const value = JSON.parse(settings.textContent)
     journey = validateJourney(value.journey)
     usingDemo = value.usingDemo === true
+    if(typeof value.flock==='boolean')flock=value.flock
+    if(typeof value.definition==='boolean')definition=value.definition
     index = Math.max(0, Math.min(Number.isInteger(value.index) ? value.index : 0, journey.points.length - 1))
   }
 } catch { journey = validateJourney(DEMO) }
@@ -558,6 +626,18 @@ function setPaused(value) {
   $('#pause').setAttribute('aria-pressed', String(paused))
   window.webkit?.messageHandlers?.wildlinkAction?.postMessage({ action:'pauseChanged', paused })
 }
+function visualChanged() {
+  light.setFlock(flock)
+  light.setDefinition(definition)
+  $('#flock').textContent=flock?'独自飞行':'与鸟群同行'
+  $('#flock').setAttribute('aria-pressed',String(flock))
+  $('#definition').setAttribute('aria-pressed',String(definition))
+  $('#definition').textContent=definition?'清晰轮廓 · 已开启':'清晰轮廓 · 已关闭'
+  try { localStorage.setItem('wildlink-flight',JSON.stringify({flock,definition})) } catch { /* Storage may be disabled. */ }
+  window.webkit?.messageHandlers?.wildlinkAction?.postMessage({action:'flightChanged',flock,definition})
+}
+function setFlock(value = !flock) { flock=Boolean(value);visualChanged() }
+function setDefinition(value = !definition) { definition=Boolean(value);visualChanged() }
 function renderStops() {
   $('#stops').replaceChildren()
   journey.points.forEach((point, i) => {
@@ -575,9 +655,10 @@ function renderStops() {
 }
 
 try {
-  light = createLivingLight($('#light'), { desktop, reducedMotion: reducedMotion.matches, still: parameters.get('still') })
-  window.wildlink = Object.freeze({ current: () => structuredClone(signal), next, choose, pause: () => setPaused(!paused), active: (value) => light.setActive(Boolean(value)), about: () => $('#about').showModal() })
+  light = createLivingLight($('#light'), { desktop, reducedMotion: reducedMotion.matches || parameters.get('reduced')==='1', forceCanvas:parameters.get('renderer')==='2d', still: parameters.get('still'), flock, definition, phase:Number(parameters.get('phase') || 0) })
+  window.wildlink = Object.freeze({ current: () => structuredClone(signal), next, choose, pause: () => setPaused(!paused), active: (value) => light.setActive(Boolean(value)), about: () => $('#about').showModal(), flock:setFlock, definition:setDefinition, visual:()=>({flock,definition}) })
   renderStops()
+  visualChanged()
   publish()
   setPaused(paused)
   document.documentElement.dataset.ready = 'true'
@@ -614,6 +695,8 @@ $('#presence').addEventListener('click', (event) => { if (light && (!moved || ev
 $('#presence').addEventListener('contextmenu', (event) => {
   if (desktop && window.webkit?.messageHandlers?.wildlinkAction) { event.preventDefault();window.webkit.messageHandlers.wildlinkAction.postMessage({action:'menu'}) }
 })
+$('#flock').addEventListener('click',()=>setFlock())
+$('#definition').addEventListener('click',()=>setDefinition())
 $('#pause').addEventListener('click', () => setPaused(!paused))
 $('#about-open').addEventListener('click', () => $('#about').showModal())
 $('#desktop-open').addEventListener('click', () => $('#take-home').showModal())
@@ -646,7 +729,7 @@ $('#download-html').addEventListener('click', async () => {
     doc.querySelectorAll('dialog').forEach(dialog=>dialog.removeAttribute('open'))
     const settings=doc.createElement('script');settings.type='application/json';settings.id='wildlink-settings'
     const safe={...journey,points:journey.points.map(point=>({...point,latitude:null,longitude:null}))}
-    settings.textContent=JSON.stringify({journey:safe,usingDemo,index}).replace(/</g,'\\u003c');doc.head.append(settings)
+    settings.textContent=JSON.stringify({journey:safe,usingDemo,index,flock,definition}).replace(/</g,'\\u003c');doc.head.append(settings)
     const content=`<!doctype html>\n${doc.documentElement.outerHTML}`
     if(window.webkit?.messageHandlers?.wildlinkDownload){window.webkit.messageHandlers.wildlinkDownload.postMessage({name:'野外来客-微光.html',content});return}
     const url=URL.createObjectURL(new Blob([content],{type:'text/html;charset=utf-8'}))

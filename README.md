@@ -5,15 +5,15 @@ A little light, carrying the memory of a distant life.
 
 [打开艺术小窗](https://erisx666.github.io/wildlink/) · [下载 Mac 微光桌宠](https://erisx666.github.io/wildlink/wildlink-macos.zip) · [AI Skill](skills/wildlink/SKILL.md)
 
-「遥远又亲密」发起的开源动物旅程创作样本。一束透明的微光缓慢聚散，偶尔显出飞行的轮廓；旅程里的湿地、海洋、森林与草地，成为身边的青、蓝、绿与金。没有眼睛、表情或物种拟真，形态与光的流动均为艺术表达。
+「遥远又亲密」发起的开源动物旅程创作样本。一束透明的微光持续振翅飞行，翼尖留下短暂光痕；旅程里的湿地、海洋、森林与草地，成为身边的青、蓝、绿与金。没有眼睛、表情或物种拟真，形态与光的流动均为艺术表达。
 
 ## 先体验
 
-网页里点一下光，或选择底部的环境，即可试验颜色如何缓慢抵达。点「安静停留」暂停流动。页面遵循系统的减弱动画设置。
+网页里点一下光，或选择底部的环境，即可试验颜色如何缓慢抵达。点「安静停留」暂停流动。右上角可切换独自飞行或六只鸟同行。鸟群有远近大小与不同的振翅节拍。页面遵循系统的减弱动画设置。
 
-Mac 用户下载 ZIP，解压后双击「野外来客·微光.app」。它直接浮在桌面右下方，无边框、无背景框；拖动微光移动位置，点一下换一处环境。菜单栏的 ✦ 提供暂停、换色、收起、复位、来源说明和退出。大部分空白区域允许点击穿透。程序使用系统 WebKit，不需要 Node 或本地服务器。
+Mac 用户下载 ZIP，解压后双击「野外来客·微光.app」。它直接浮在桌面右下方，无边框、无背景框；拖动微光移动位置，点一下换一处环境。菜单栏的 ✦ 提供独飞／鸟群、清晰轮廓、暂停、换色、收起、复位、来源说明和退出。大部分空白区域允许点击穿透。程序使用系统 WebKit，不需要 Node 或本地服务器。
 
-**Mac 包为临时签名的试用构建，尚未通过 Apple 公证，首次打开可能受系统限制。**面向大众的一步安装还需要开发者签名、公证和首次安装验证。Windows/Linux 当前可使用网页或下载离线 HTML，尚无透明原生桌面版。
+**当前下载包适用于 Apple Silicon Mac。Mac 包为临时签名的试用构建，尚未通过 Apple 公证，首次打开可能受系统限制。**面向大众的一步安装还需要开发者签名、公证和首次安装验证。Windows/Linux 当前可使用网页或下载离线 HTML，尚无透明原生桌面版。
 
 网页的「让它留在桌面」也提供离线 HTML：双击即可在浏览器打开；它与透明原生桌宠是两个不同入口。
 
@@ -31,7 +31,9 @@ npm run build:macos  # macOS + Apple Command Line Tools，生成透明桌宠和 
 npm run desktop     # 运行本机构建的桌宠
 ```
 
-原创 WebGL2 光场在 `light-renderer.js`；不支持 WebGL2 时提供 Canvas 2D 降级效果。渲染以约 30 fps 为上限，暂停稳定后停止，收起与系统休眠时停止绘制。没有 CDN、网络字体、分析统计或外部素材。具体视觉研究见 [光场设计说明](docs/light-study.md)。
+原创 WebGL2 光场在 `light-renderer.js`；不支持 WebGL2 时提供 Canvas 2D 降级效果。桌面版默认开启「清晰轮廓」：保留光丝，增加形状内的柔暗衬边与更实的光核，在浅色与花背景上提高可见性；不读取屏幕或壁纸，也不增加背景卡片。深色桌面可通过菜单关闭清晰轮廓。偏好保存在本机，离线导出也保留选择。
+
+渲染以约 30 fps 为上限，暂停稳定后停止，收起与系统休眠时停止绘制。没有 CDN、网络字体、分析统计或外部素材。具体视觉研究见 [光场设计说明](docs/light-study.md)。
 
 ## 接入动物旅程
 
@@ -62,9 +64,9 @@ window.addEventListener('wildlink:signal', ({ detail }) => {
 
 ## English
 
-WildLink turns an animal journey into an abstract presence: a soft point of light that slowly suggests flight. Wetlands, oceans, forests and grasslands become colours nearby.
+WildLink turns an animal journey into an abstract presence: a continuously flying light with fading wing trails. Wetlands, oceans, forests and grasslands become colours nearby.
 
-- [Try it in a browser](https://erisx666.github.io/wildlink/), save a standalone HTML, or try the transparent macOS companion. The Mac build is ad-hoc signed and **not notarized**. Other platforms currently use the browser experience.
+- [Try it in a browser](https://erisx666.github.io/wildlink/), save a standalone HTML, or try the transparent macOS companion for Apple Silicon. Toggle one bird or a flock of six; a clear-contour mode improves contrast over busy desktops. The Mac build is ad-hoc signed and **not notarized**. Other platforms currently use the browser experience.
 - The included stork and route are **fictional, simulated examples**, visibly disclosed. No live tracking, automatic habitat classification or physical light control is connected.
 - Original procedural WebGL2 art, Canvas fallback, reduced-motion support and no runtime dependencies.
 - Import authorized journey JSON; preserve provenance, timestamps and uncertainty. Public signals and exported companions exclude precise coordinates.

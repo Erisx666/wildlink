@@ -33,49 +33,56 @@ export function makeLightParticles(count = 16000, seed = 7041) {
   return data
 }
 
+// One lead bird and five companions, arranged in depth rather than a flat row.
+export function flightPose(time, index = 0, flock = false) {
+  const formation = [[0,-.05,.58,0],[-1.55,.62,.27,1.2],[1.48,.58,.31,3.6],[-1.02,-.86,.4,2.7],[1.42,-.94,.29,4.3],[.18,1.12,.21,5.6]]
+  const [x,y,size,phase] = flock ? formation[index] : [0,0,.91,0]
+  return { x:x+Math.sin(time*.57+phase)*.1*size, y:y+Math.sin(time*.83+phase)*.11*size,
+    size, phase, bank:Math.sin(time*.71+phase)*.085, flap:Math.sin(time*4.6+phase)*.53 }
+}
+
+const FLIGHT_GLSL = `
+float bankAt(float t,float phase){return sin(t*.71+phase)*.085;}
+vec2 rotate(vec2 p,float angle){float c=cos(angle),s=sin(angle);return mat2(c,s,-s,c)*p;}
+float flapAt(float t,float phase){return sin(t*4.6+phase)*.53;}
+`
+
 const POINT_VERTEX = `#version 300 es
 precision highp float;
 in vec3 aOrb;
 in vec3 aFlight;
 in vec2 aSeed;
 uniform float uTime;
-uniform float uMorph;
 uniform float uScale;
 uniform float uDpr;
 uniform float uTouch;
 uniform vec2 uAspect;
 uniform vec2 uPointer;
+uniform vec4 uBirds[6];
 out float vLight;
 out float vWarmth;
-out float vDepth;
+${FLIGHT_GLSL}
 void main() {
-  vec3 bird=aFlight;
-  float wing=pow(abs(bird.x)/2.3,1.35);
-  bird.y += wing*(sin(uTime*.73)*.17);
-  bird.z += wing*sin(uTime*.73+.5)*.18;
-  vec3 p=mix(aOrb,bird,uMorph);
-  float flow=uTime*.17+aSeed.x*6.283;
-  p += vec3(sin(flow+p.y*2.),cos(flow*.81+p.x*2.),sin(flow*.6+p.z))*mix(.045,.028,uMorph);
-  float turn=sin(uTime*.12)*.15+uPointer.x*.12;
-  p.xz=mat2(cos(turn),-sin(turn),sin(turn),cos(turn))*p.xz;
-  float bank=sin(uTime*.23)*.035+uPointer.x*.025;
-  p.xy=mat2(cos(bank),-sin(bank),sin(bank),cos(bank))*p.xy;
-  p.xy += uPointer*.035;
-  p *= 1.+sin(uTime*.64)*.025+uTouch*.025;
-  float perspective=3./(3.-p.z*.38);
-  gl_Position=vec4(p.xy*perspective*uAspect*uScale,0.,1.);
+  vec4 bird=uBirds[gl_InstanceID];
+  vec3 p=aFlight;
+  float wing=pow(abs(p.x)/2.3,1.35);
+  p.y+=wing*flapAt(uTime,bird.w);
+  p.z+=wing*cos(uTime*4.6+bird.w)*.24;
+  float flow=uTime*.63+aSeed.x*6.283;
+  p+=vec3(sin(flow+p.y*2.),cos(flow*.81+p.x*2.),sin(flow*.6+p.z))*.024;
+  p.xy=rotate(p.xy,bankAt(uTime,bird.w)+uPointer.x*.025);
+  p.xy=p.xy*bird.z+bird.xy+uPointer*.025;
+  gl_Position=vec4(p.xy*uAspect*uScale,0.,1.);
   float rare=pow(aSeed.y,52.);
-  gl_PointSize=(1.25+aSeed.x*1.3+rare*2.2+max(0.,-.1-p.z)*1.6)*uDpr;
-  vLight=(.055+rare*.4)*(1.+p.z*.27)*( .88+.12*sin(uTime*.6+aSeed.x*21.));
+  gl_PointSize=(1.1+aSeed.x+rare*1.8)*uDpr*sqrt(bird.z);
+  vLight=(.045+rare*.28)*(.8+bird.z*.2);
   vWarmth=aSeed.x;
-  vDepth=p.z;
 }`
 
 const POINT_FRAGMENT = `#version 300 es
 precision highp float;
 in float vLight;
 in float vWarmth;
-in float vDepth;
 uniform vec3 uColor;
 out vec4 frag;
 void main() {
@@ -112,60 +119,88 @@ in vec2 vUv;
 uniform sampler2D uImage;
 uniform sampler2D uBloom;
 uniform vec2 uStep;
-uniform float uDesktop;
-uniform float uMorph;
+uniform float uClear;
 uniform float uTime;
 uniform vec3 uColor;
 uniform vec2 uProjection;
+uniform vec2 uPointer;
+uniform vec4 uBirds[6];
+uniform int uCount;
+uniform float uTrails;
 out vec4 frag;
-void main(){
-  vec4 base=texture(uImage,vUv);
-  vec4 halo=texture(uBloom,vUv)*.227027;
-  halo+=(texture(uBloom,vUv+uStep*1.384615)+texture(uBloom,vUv-uStep*1.384615))*.316216;
-  halo+=(texture(uBloom,vUv+uStep*3.230769)+texture(uBloom,vUv-uStep*3.230769))*.070270;
-  vec2 xy=(vUv*2.-1.)/uProjection;
+${FLIGHT_GLSL}
+// Narrow luminous filaments sit inside a translucent dark rim. The rim follows
+// the bird, so busy/white wallpapers need neither screen capture nor a panel.
+vec4 birdLight(vec2 world,vec4 bird,float t,float age){
+  vec2 xy=(world-bird.xy-uPointer*.025)/bird.z;
+  xy=rotate(xy,-bankAt(t,bird.w)-uPointer.x*.025);
+  xy.y+=age*.32;
+  xy.x+=age*.07;
+  if(abs(xy.x)>2.65||abs(xy.y)>1.6)return vec4(0.);
   float span=abs(xy.x)/2.25;
   float taper=exp(-pow(span,6.)*2.3);
   float bow=.11+sin(span*2.8)*.43-span*.3;
-  bow+=sin(uTime*.73)*pow(span,1.35)*.16;
-  float veil=0.;
-  float thread=0.;
-  for(int i=0;i<7;i++){
-    float f=float(i)/6.;
-    float line=bow+(f-.5)*(.38-.19*min(span,1.));
-    line+=sin(xy.x*2.7+f*4.5+uTime*.13)*.043;
+  bow+=flapAt(t,bird.w)*pow(span,1.35);
+  float veil=0.,thread=0.;
+  for(int i=0;i<5;i++){
+    float f=float(i)/4.;
+    float line=bow+(f-.5)*(.29-.14*min(span,1.));
+    line+=sin(xy.x*2.7+f*4.5+t*.43)*.028;
     float dist=xy.y-line;
-    float sweep=.48+.52*sin(xy.x*2.2+f*2.7+uTime*.21);
-    veil+=exp(-pow(dist/(.055+f*.016),2.))*taper*sweep*.045;
-    thread+=exp(-pow(dist/.006,2.))*taper*sweep*.024;
+    float sweep=.65+.35*sin(xy.x*2.2+f*2.7+t*.61);
+    veil+=exp(-pow(dist/(.04+f*.012),2.))*taper*sweep*.085;
+    thread+=exp(-pow(dist/.009,2.))*taper*sweep*.065;
   }
-  float core=exp(-dot(xy,xy)*35.);
-  float orb=exp(-dot(xy,xy)*9.)*.33+exp(-dot(xy,xy)*55.)*.22;
-  float flight=veil+thread+core*.16;
-  float density=mix(orb,flight,uMorph);
-  float haze=exp(-dot(xy,xy)*2.3)*.025;
-  vec3 pearl=mix(uColor,vec3(.99,.98,.92),.48);
-  vec3 radiance=pearl*(density*3.6+haze*1.3)+uColor*halo.rgb*.5;
-  radiance+=base.rgb*.16;
-  float alpha=clamp(density*3.0+haze*1.3+halo.a*.18+base.a*.08,0.,.76);
-  frag=vec4(min(radiance,vec3(alpha)),alpha);
+  float body=exp(-pow(xy.x/.1,2.)-pow((xy.y+.02)/.29,2.));
+  float core=exp(-dot(xy-vec2(0.,.1),xy-vec2(0.,.1))*65.);
+  float density=veil+thread+body*.19+core*.08;
+  float lightAlpha=1.-exp(-density*mix(3.5,5.8,uClear));
+  vec3 pearl=mix(uColor,vec3(1.,.99,.94),.28+min(thread*1.2,.36));
+  float contour=exp(-pow((xy.y-bow)/.19,2.))*taper+body*.38;
+  float rim=clamp(contour*.48*uClear,0.,.5);
+  float alpha=lightAlpha+rim*(1.-lightAlpha);
+  vec3 rgb=pearl*lightAlpha+vec3(.012,.022,.03)*rim*(1.-lightAlpha);
+  return vec4(rgb,alpha);
+}
+void main(){
+  vec2 world=(vUv*2.-1.)/uProjection;
+  vec4 result=vec4(0.);
+  // The previous wing poses dissolve within 0.36 seconds, with no persistent
+  // framebuffer accumulation or rectangular haze around the desktop window.
+  for(int i=0;i<6;i++){
+    if(i>=uCount)break;
+    for(int j=3;j>=0;j--){
+      float age=float(j)*.12;
+      vec4 bird=birdLight(world,uBirds[i],uTime-age,age);
+      float weight=j==0?1.:uTrails*(j==1?.17:j==2?.085:.035);
+      bird*=weight;
+      result=bird+result*(1.-bird.a);
+    }
+  }
+  vec4 halo=texture(uBloom,vUv)*.227027;
+  halo+=(texture(uBloom,vUv+uStep*1.384615)+texture(uBloom,vUv-uStep*1.384615))*.316216;
+  halo+=(texture(uBloom,vUv+uStep*3.230769)+texture(uBloom,vUv-uStep*3.230769))*.070270;
+  vec4 base=texture(uImage,vUv);
+  float sparkleAlpha=clamp(halo.a*.17+base.a*.11,0.,.2);
+  vec3 sparkle=min(uColor*halo.rgb*.25+base.rgb*.15,vec3(sparkleAlpha));
+  result.rgb+=sparkle*(1.-result.a);
+  result.a+=sparkleAlpha*(1.-result.a);
+  frag=vec4(min(result.rgb,vec3(result.a)),result.a);
 }`
 
-export function createLivingLight(canvas, { desktop = false, reducedMotion = false, still = null } = {}) {
-  const particles = makeLightParticles(desktop ? 18000 : 36000)
+export function createLivingLight(canvas, { desktop = false, reducedMotion = false, still = null, flock = false, definition = desktop, phase = 0, forceCanvas = false } = {}) {
+  const particles = makeLightParticles(desktop ? 9000 : 14000)
   let color = [.63, .79, .77]
   let targetColor = [...color]
   let pointer = [0, 0]
   let touch = 0
-  let lastTouch = -100
   let frame = null
   let lastFrame = 0
-  let elapsed = 0
+  let elapsed = Number.isFinite(phase) ? phase : 0
   let active = true
   let paused = false
-  let morph = 0
   let gl
-  try { gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }) } catch { /* The same geometry has a 2D fallback. */ }
+  try { if(!forceCanvas)gl = canvas.getContext('webgl2', { alpha: true, antialias: false, premultipliedAlpha: true, powerPreference: 'low-power' }) } catch { /* The same geometry has a 2D fallback. */ }
   const clamp = (value, low, high) => Math.max(low, Math.min(high, value))
   let draw, resize, dispose
 
@@ -188,9 +223,9 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
     const blur = program(FULL_VERTEX, BLUR_FRAGMENT)
     const composite = program(FULL_VERTEX, COMPOSITE_FRAGMENT)
     const uniforms = (p, names) => Object.fromEntries(names.map((name) => [name, gl.getUniformLocation(p, name)]))
-    const p = uniforms(points, ['uTime','uMorph','uScale','uDpr','uTouch','uAspect','uPointer','uColor'])
+    const p = uniforms(points, ['uTime','uScale','uDpr','uTouch','uAspect','uPointer','uColor','uBirds[0]'])
     const b = uniforms(blur, ['uImage','uStep'])
-    const c = uniforms(composite, ['uImage','uBloom','uStep','uDesktop','uMorph','uTime','uColor','uProjection'])
+    const c = uniforms(composite, ['uImage','uBloom','uStep','uClear','uTime','uColor','uProjection','uBirds[0]','uCount','uPointer','uTrails'])
     const buffer = gl.createBuffer()
     const vao = gl.createVertexArray()
     const emptyVao = gl.createVertexArray()
@@ -199,6 +234,7 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
     gl.bufferData(gl.ARRAY_BUFFER, particles, gl.STATIC_DRAW)
     for (const [name, size, offset] of [['aOrb',3,0],['aFlight',3,12],['aSeed',2,24]]) {
       const location = gl.getAttribLocation(points, name)
+      if (location < 0) continue
       gl.enableVertexAttribArray(location)
       gl.vertexAttribPointer(location, size, gl.FLOAT, false, 32, offset)
     }
@@ -229,7 +265,10 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
     }
     draw = () => {
       const aspect = canvas.width / canvas.height
-      const scale = desktop ? .46 : .42
+      const scale = flock ? .37 : desktop ? .46 : .42
+      const birds = Array.from({length:flock?6:1},(_,i)=>flightPose(elapsed,i,flock))
+      const birdUniforms = new Float32Array(24)
+      birds.forEach((bird,i)=>birdUniforms.set([bird.x,bird.y,bird.size,bird.phase],i*4))
       gl.viewport(0,0,canvas.width,canvas.height)
       gl.bindFramebuffer(gl.FRAMEBUFFER, targets[0].fbo)
       gl.clearColor(0,0,0,0)
@@ -239,14 +278,14 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
       gl.useProgram(points)
       gl.bindVertexArray(vao)
       gl.uniform1f(p.uTime, elapsed)
-      gl.uniform1f(p.uMorph, morph)
       gl.uniform1f(p.uScale, scale)
       gl.uniform1f(p.uDpr, dpr * Math.max(.8, Math.min(canvas.width,canvas.height)/dpr/410))
       gl.uniform1f(p.uTouch, touch)
       gl.uniform2f(p.uAspect, Math.min(1,1/aspect),Math.min(1,aspect))
       gl.uniform2f(p.uPointer, pointer[0],pointer[1])
       gl.uniform3fv(p.uColor, color)
-      gl.drawArrays(gl.POINTS,0,particles.length/8)
+      gl.uniform4fv(p['uBirds[0]'],birdUniforms)
+      gl.drawArraysInstanced(gl.POINTS,0,particles.length/8,birds.length)
       gl.disable(gl.BLEND)
       gl.bindVertexArray(emptyVao)
       gl.bindFramebuffer(gl.FRAMEBUFFER,targets[1].fbo)
@@ -265,8 +304,11 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
       gl.uniform1i(c.uImage,0)
       gl.uniform1i(c.uBloom,1)
       gl.uniform2f(c.uStep,0,3/canvas.height)
-      gl.uniform1f(c.uDesktop,desktop ? 1 : 0)
-      gl.uniform1f(c.uMorph,morph)
+      gl.uniform1f(c.uClear,definition ? 1 : 0)
+      gl.uniform1i(c.uCount,birds.length)
+      gl.uniform4fv(c['uBirds[0]'],birdUniforms)
+      gl.uniform2fv(c.uPointer,pointer)
+      gl.uniform1f(c.uTrails,reducedMotion ? 0 : 1)
       gl.uniform1f(c.uTime,elapsed)
       gl.uniform3fv(c.uColor,color)
       gl.uniform2f(c.uProjection,Math.min(1,1/aspect)*scale,Math.min(1,aspect)*scale)
@@ -288,15 +330,29 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
     }
     draw = () => {
       ctx.clearRect(0,0,canvas.width,canvas.height)
-      const scale = Math.min(canvas.width,canvas.height) * (desktop ? .33 : .26)
-      ctx.globalCompositeOperation = 'lighter'
-      const tint = color.map((v) => Math.round(v*255)).join(',')
-      for (let i=0;i<particles.length;i+=32) {
-        const x=particles[i]*(1-morph)+particles[i+3]*morph
-        const y=particles[i+1]*(1-morph)+particles[i+4]*morph
-        const z=particles[i+2]*(1-morph)+particles[i+5]*morph
-        ctx.fillStyle=`rgba(${tint},${.045+particles[i+7]*.07})`
-        ctx.beginPath();ctx.arc(canvas.width/2+x*scale,canvas.height/2-y*scale,1.1+Math.max(0,z),0,Math.PI*2);ctx.fill()
+      const scale=Math.min(canvas.width,canvas.height)*(flock?.185:desktop?.23:.21)
+      const tint=color.map(v=>Math.round(v*255)).join(',')
+      for(let birdIndex=0;birdIndex<(flock?6:1);birdIndex++) {
+        const bird=flightPose(elapsed,birdIndex,flock)
+        for(let ghost=reducedMotion?0:3;ghost>=0;ghost--) {
+          const age=ghost*.12,t=elapsed-age
+          ctx.save();ctx.translate(canvas.width/2+bird.x*scale,canvas.height/2-bird.y*scale)
+          ctx.rotate(-flightPose(t,birdIndex,flock).bank)
+          ctx.scale(bird.size*scale,-bird.size*scale)
+          const opacity=ghost===0?1:ghost===1?.17:ghost===2?.085:.035
+          for(let line=0;line<5;line++) {
+            ctx.beginPath()
+            for(let step=0;step<=100;step++) {
+              const x=(step/100*2-1)*2.25,span=Math.abs(x)/2.25
+              const y=.11+Math.sin(span*2.8)*.43-span*.3+Math.sin(t*4.6+bird.phase)*.53*Math.pow(span,1.35)+(line/4-.5)*(.29-.14*span)-age*.32
+              if(step===0)ctx.moveTo(x,y);else ctx.lineTo(x,y)
+            }
+            ctx.lineWidth=.027;ctx.strokeStyle=`rgba(${tint},${opacity*.8})`
+            ctx.shadowColor=definition?'rgba(0,10,18,.9)':`rgba(${tint},.4)`
+            ctx.shadowBlur=definition?2:6;ctx.stroke()
+          }
+          ctx.restore()
+        }
       }
     }
     dispose = () => {}
@@ -310,15 +366,13 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
       const delta = Math.min((timestamp-lastFrame)/1000,.05)
       lastFrame = timestamp
       if (!paused && !reducedMotion && !still) elapsed += delta
-      const cycle = .5-.5*Math.cos(Math.max(0,elapsed-2)*.19)
-      const responding = Math.max(0,1-(elapsed-lastTouch)/7)
-      const targetMorph = still === 'bird' ? 1 : still === 'orb' ? 0 : reducedMotion ? .38 : Math.max(Math.pow(cycle,1.6),responding*.85,touch*.6)
-      morph += (targetMorph-morph)*Math.min(1,delta*1.8)
-      if (still) morph=targetMorph
       color = color.map((v,i)=>v+(targetColor[i]-v)*Math.min(1,delta*.65))
       draw()
-      canvas.dataset.form = morph < .2 ? 'light' : morph > .8 ? 'flight' : 'forming'
-      if ((reducedMotion || paused || still) && Math.abs(targetMorph-morph)<.001 && color.every((v,i)=>Math.abs(v-targetColor[i])<.001)) return
+      canvas.dataset.form = 'flight'
+      canvas.dataset.flock = String(flock)
+      canvas.dataset.definition = definition ? 'clear' : 'soft'
+      canvas.dataset.flightTime = elapsed.toFixed(3)
+      if ((reducedMotion || paused || still) && color.every((v,i)=>Math.abs(v-targetColor[i])<.001)) return
     }
     frame=requestAnimationFrame(tick)
   }
@@ -329,8 +383,10 @@ export function createLivingLight(canvas, { desktop = false, reducedMotion = fal
   return {
     setColor(hex) { if (!/^#[\da-f]{6}$/i.test(hex)) return; targetColor=[1,3,5].map((i)=>parseInt(hex.slice(i,i+2),16)/255); if (!frame && active) frame=requestAnimationFrame(tick) },
     setPointer(x,y,proximity) { pointer=[clamp(x,-1,1),clamp(y,-1,1)];touch=clamp(proximity,0,1);if(!frame&&active)frame=requestAnimationFrame(tick) },
-    respond() { lastTouch=elapsed;if(!frame&&active)frame=requestAnimationFrame(tick) },
-    setPaused(value) { paused=value },
+    respond() {if(!frame&&active)frame=requestAnimationFrame(tick) },
+    setFlock(value) { flock=Boolean(value);if(!frame&&active)frame=requestAnimationFrame(tick) },
+    setDefinition(value) { definition=Boolean(value);if(!frame&&active)frame=requestAnimationFrame(tick) },
+    setPaused(value) { paused=Boolean(value);if(!frame&&active){lastFrame=performance.now();frame=requestAnimationFrame(tick)} },
     setActive(value) { active=value;if(!value&&frame){cancelAnimationFrame(frame);frame=null}else if(value&&!frame){lastFrame=performance.now();frame=requestAnimationFrame(tick)} },
     destroy() { active=false;if(frame)cancelAnimationFrame(frame);observer.disconnect();dispose() },
   }

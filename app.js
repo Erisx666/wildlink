@@ -16,7 +16,7 @@ const colors = { wetland: '#73cdb2', ocean: '#72a9df', forest: '#89bc77', grassl
 let journey = validateJourney(DEMO)
 let usingDemo = true
 let index = 0
-let paused = reducedMotion.matches
+let paused = reducedMotion.matches || parameters.get('reduced')==='1'
 let signal
 let channel
 let toastTimer, whisperTimer, touchTimer
@@ -24,6 +24,14 @@ let pointerDown = null
 let moved = false
 let nativeDragging = false
 let light
+let flock = parameters.get('flock') === '1'
+let definition = desktop
+try {
+  const saved=JSON.parse(localStorage.getItem('wildlink-flight') || '{}')
+  flock=parameters.has('flock') ? flock : saved.flock===true
+  definition=typeof saved.definition==='boolean' ? saved.definition : desktop
+} catch { /* Storage is optional for offline companions. */ }
+if(parameters.has('definition'))definition=parameters.get('definition')==='clear'
 
 try {
   const settings = $('#wildlink-settings')
@@ -31,6 +39,8 @@ try {
     const value = JSON.parse(settings.textContent)
     journey = validateJourney(value.journey)
     usingDemo = value.usingDemo === true
+    if(typeof value.flock==='boolean')flock=value.flock
+    if(typeof value.definition==='boolean')definition=value.definition
     index = Math.max(0, Math.min(Number.isInteger(value.index) ? value.index : 0, journey.points.length - 1))
   }
 } catch { journey = validateJourney(DEMO) }
@@ -92,6 +102,18 @@ function setPaused(value) {
   $('#pause').setAttribute('aria-pressed', String(paused))
   window.webkit?.messageHandlers?.wildlinkAction?.postMessage({ action:'pauseChanged', paused })
 }
+function visualChanged() {
+  light.setFlock(flock)
+  light.setDefinition(definition)
+  $('#flock').textContent=flock?'独自飞行':'与鸟群同行'
+  $('#flock').setAttribute('aria-pressed',String(flock))
+  $('#definition').setAttribute('aria-pressed',String(definition))
+  $('#definition').textContent=definition?'清晰轮廓 · 已开启':'清晰轮廓 · 已关闭'
+  try { localStorage.setItem('wildlink-flight',JSON.stringify({flock,definition})) } catch { /* Storage may be disabled. */ }
+  window.webkit?.messageHandlers?.wildlinkAction?.postMessage({action:'flightChanged',flock,definition})
+}
+function setFlock(value = !flock) { flock=Boolean(value);visualChanged() }
+function setDefinition(value = !definition) { definition=Boolean(value);visualChanged() }
 function renderStops() {
   $('#stops').replaceChildren()
   journey.points.forEach((point, i) => {
@@ -109,9 +131,10 @@ function renderStops() {
 }
 
 try {
-  light = createLivingLight($('#light'), { desktop, reducedMotion: reducedMotion.matches, still: parameters.get('still') })
-  window.wildlink = Object.freeze({ current: () => structuredClone(signal), next, choose, pause: () => setPaused(!paused), active: (value) => light.setActive(Boolean(value)), about: () => $('#about').showModal() })
+  light = createLivingLight($('#light'), { desktop, reducedMotion: reducedMotion.matches || parameters.get('reduced')==='1', forceCanvas:parameters.get('renderer')==='2d', still: parameters.get('still'), flock, definition, phase:Number(parameters.get('phase') || 0) })
+  window.wildlink = Object.freeze({ current: () => structuredClone(signal), next, choose, pause: () => setPaused(!paused), active: (value) => light.setActive(Boolean(value)), about: () => $('#about').showModal(), flock:setFlock, definition:setDefinition, visual:()=>({flock,definition}) })
   renderStops()
+  visualChanged()
   publish()
   setPaused(paused)
   document.documentElement.dataset.ready = 'true'
@@ -148,6 +171,8 @@ $('#presence').addEventListener('click', (event) => { if (light && (!moved || ev
 $('#presence').addEventListener('contextmenu', (event) => {
   if (desktop && window.webkit?.messageHandlers?.wildlinkAction) { event.preventDefault();window.webkit.messageHandlers.wildlinkAction.postMessage({action:'menu'}) }
 })
+$('#flock').addEventListener('click',()=>setFlock())
+$('#definition').addEventListener('click',()=>setDefinition())
 $('#pause').addEventListener('click', () => setPaused(!paused))
 $('#about-open').addEventListener('click', () => $('#about').showModal())
 $('#desktop-open').addEventListener('click', () => $('#take-home').showModal())
@@ -180,7 +205,7 @@ $('#download-html').addEventListener('click', async () => {
     doc.querySelectorAll('dialog').forEach(dialog=>dialog.removeAttribute('open'))
     const settings=doc.createElement('script');settings.type='application/json';settings.id='wildlink-settings'
     const safe={...journey,points:journey.points.map(point=>({...point,latitude:null,longitude:null}))}
-    settings.textContent=JSON.stringify({journey:safe,usingDemo,index}).replace(/</g,'\\u003c');doc.head.append(settings)
+    settings.textContent=JSON.stringify({journey:safe,usingDemo,index,flock,definition}).replace(/</g,'\\u003c');doc.head.append(settings)
     const content=`<!doctype html>\n${doc.documentElement.outerHTML}`
     if(window.webkit?.messageHandlers?.wildlinkDownload){window.webkit.messageHandlers.wildlinkDownload.postMessage({name:'野外来客-微光.html',content});return}
     const url=URL.createObjectURL(new Blob([content],{type:'text/html;charset=utf-8'}))
