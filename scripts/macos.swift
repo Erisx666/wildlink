@@ -12,6 +12,8 @@ final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     private var status: NSStatusItem!
     private var menu: NSMenu!
     private var pauseItem: NSMenuItem!
+    private var flockItem: NSMenuItem!
+    private var definitionItem: NSMenuItem!
     private var visibilityItem: NSMenuItem!
     private var pointerTimer: Timer?
     private var pointerMonitor: Any?
@@ -39,6 +41,10 @@ final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
         }
         environments.submenu = choices
         menu.addItem(environments)
+        flockItem = NSMenuItem(title: "与鸟群同行", action: #selector(toggleFlock), keyEquivalent: "")
+        menu.addItem(flockItem)
+        definitionItem = NSMenuItem(title: "清晰轮廓 · 适合花背景", action: #selector(toggleDefinition), keyEquivalent: "")
+        menu.addItem(definitionItem)
         pauseItem = NSMenuItem(title: "安静停留", action: #selector(togglePause), keyEquivalent: "")
         menu.addItem(pauseItem)
         visibilityItem = NSMenuItem(title: "暂时收起微光", action: #selector(toggleVisible), keyEquivalent: "")
@@ -85,6 +91,15 @@ final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
         if let poseIndex = CommandLine.arguments.firstIndex(of: "--pose"), poseIndex + 1 < CommandLine.arguments.count {
             url.queryItems?.append(URLQueryItem(name: "still", value: CommandLine.arguments[poseIndex + 1]))
         }
+        if CommandLine.arguments.contains("--diagnostics") {
+            url.queryItems?.append(URLQueryItem(name: "flock", value: CommandLine.arguments.contains("--flock") ? "1" : "0"))
+            url.queryItems?.append(URLQueryItem(name: "definition", value: CommandLine.arguments.contains("--soft") ? "soft" : "clear"))
+        }
+        if CommandLine.arguments.contains("--canvas") { url.queryItems?.append(URLQueryItem(name: "renderer", value: "2d")) }
+        if CommandLine.arguments.contains("--reduced-motion") { url.queryItems?.append(URLQueryItem(name: "reduced", value: "1")) }
+        if let phaseIndex = CommandLine.arguments.firstIndex(of: "--phase"), phaseIndex + 1 < CommandLine.arguments.count {
+            url.queryItems?.append(URLQueryItem(name: "phase", value: CommandLine.arguments[phaseIndex + 1]))
+        }
         webView.loadFileURL(url.url!, allowingReadAccessTo: html.deletingLastPathComponent())
         resetPosition()
         panel.orderFrontRegardless()
@@ -105,28 +120,39 @@ final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
         guard let diagnosticIndex = CommandLine.arguments.firstIndex(of: "--diagnostics"), diagnosticIndex + 1 < CommandLine.arguments.count else { return }
         let directory = URL(fileURLWithPath: CommandLine.arguments[diagnosticIndex + 1], isDirectory: true)
         try? FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
+        if let backdropIndex = CommandLine.arguments.firstIndex(of: "--backdrop"), backdropIndex + 1 < CommandLine.arguments.count {
+            let kind = CommandLine.arguments[backdropIndex + 1]
+            let background = kind == "white" ? "#f5f4ee" : kind == "dark" ? "#080b0c" : "repeating-conic-gradient(#e7dab6 0% 25%,#718c7e 0% 50%) 0 0 / 70px 70px"
+            script("document.body.style.setProperty('background', '\(background)', 'important')")
+        }
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self else { return }
-            self.webView.evaluateJavaScript("JSON.stringify((()=>{const api=window.wildlink;const before=api?.current();api?.choose(1);const ocean=api?.current();const colourSwitch=ocean?.environment.habitat==='ocean'&&ocean.appearance.color==='#72a9df';api?.choose(0);api?.pause();const paused=document.querySelector('#pause').getAttribute('aria-pressed')==='true';api?.pause();return {ready:document.documentElement.dataset.ready,renderer:document.querySelector('#light').dataset.renderer,form:document.querySelector('#light').dataset.form,background:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth,checks:{colourSwitch,paused,controls:document.querySelectorAll('#stops button').length===5},signal:before}})())") { result, error in
+            self.webView.evaluateJavaScript("JSON.stringify((()=>{const api=window.wildlink;const before=api?.current();api?.choose(1);const ocean=api?.current();const colourSwitch=ocean?.environment.habitat==='ocean'&&ocean.appearance.color==='#72a9df';api?.choose(0);const pauseBefore=document.querySelector('#pause').getAttribute('aria-pressed');api?.pause();const paused=document.querySelector('#pause').getAttribute('aria-pressed')!==pauseBefore;api?.pause();const visual=api.visual();api.flock(!visual.flock);const flockSwitch=api.visual().flock!==visual.flock;api.flock(visual.flock);api.definition(!visual.definition);const contrastSwitch=api.visual().definition!==visual.definition;api.definition(visual.definition);return {ready:document.documentElement.dataset.ready,renderer:document.querySelector('#light').dataset.renderer,form:document.querySelector('#light').dataset.form,background:getComputedStyle(document.body).backgroundColor,overflow:document.documentElement.scrollWidth>innerWidth,visual:api.visual(),flightTime:document.querySelector('#light').dataset.flightTime,checks:{colourSwitch,paused,flockSwitch,contrastSwitch,controls:document.querySelectorAll('#stops button').length===5},signal:before}})())") { result, error in
                 let state = result as? String ?? "{\"error\":\"renderer did not report ready\"}"
                 try? state.write(to: directory.appendingPathComponent("runtime.json"), atomically: true, encoding: .utf8)
                 print("WildLink renderer: \(state)")
                 if let error { print("Renderer evaluation: \(error.localizedDescription)") }
                 fflush(stdout)
             }
-            let configuration = WKSnapshotConfiguration()
-            configuration.rect = self.webView.bounds
-            self.webView.takeSnapshot(with: configuration) { image, error in
-                if let image, let data = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data), let png = bitmap.representation(using: .png, properties: [:]) {
-                    try? png.write(to: directory.appendingPathComponent("desktop-light.png"))
-                    print("Native light snapshot exported")
-                } else { print("Native snapshot: \(error?.localizedDescription ?? "unavailable")") }
-                fflush(stdout)
+            for (frame, delay) in [0.0, 0.27, 0.54].enumerated() {
+                DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                    let configuration = WKSnapshotConfiguration()
+                    configuration.rect = self.webView.bounds
+                    self.webView.takeSnapshot(with: configuration) { image, error in
+                        if let image, let data = image.tiffRepresentation, let bitmap = NSBitmapImageRep(data: data), let png = bitmap.representation(using: .png, properties: [:]) {
+                            try? png.write(to: directory.appendingPathComponent(frame == 0 ? "desktop-light.png" : "flight-\(frame).png"))
+                            print("Native flight frame \(frame) exported")
+                        } else { print("Native snapshot: \(error?.localizedDescription ?? "unavailable")") }
+                        fflush(stdout)
+                    }
+                }
             }
         }
     }
     @objc private func nextPlace() { script("window.wildlink?.next()") }
     @objc private func selectPlace(_ sender: NSMenuItem) { script("window.wildlink?.choose(\(sender.tag))") }
+    @objc private func toggleFlock() { script("window.wildlink?.flock()") }
+    @objc private func toggleDefinition() { script("window.wildlink?.definition()") }
     @objc private func togglePause() { script("window.wildlink?.pause()") }
     @objc private func resetPosition() {
         let screen = panel.screen ?? NSScreen.main
@@ -160,8 +186,8 @@ final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
     private func updateHitRegion() {
         guard panel.isVisible, !showingDialog, !isDragging, NSEvent.pressedMouseButtons & 1 == 0 else { return }
         let mouse = NSEvent.mouseLocation
-        let x = (mouse.x - panel.frame.midX) / 183
-        let y = (mouse.y - panel.frame.midY) / 108
+        let x = (mouse.x - panel.frame.midX) / (panel.frame.width * 0.48)
+        let y = (mouse.y - panel.frame.midY) / (panel.frame.height * 0.43)
         panel.ignoresMouseEvents = x*x + y*y > 1.0
     }
 
@@ -176,6 +202,23 @@ final class WildLinkApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNaviga
                 mouseDown = nil
             } else if action == "menu" {
                 status.button?.performClick(nil)
+            } else if action == "flightChanged", let flock = data["flock"] as? Bool, let definition = data["definition"] as? Bool {
+                flockItem.state = flock ? .on : .off
+                definitionItem.state = definition ? .on : .off
+                if !CommandLine.arguments.contains("--mobile-preview") && !CommandLine.arguments.contains("--web-preview") {
+                    let size = NSSize(width: flock ? 560 : 410, height: flock ? 390 : 330)
+                    if panel.frame.size != size {
+                        var frame = panel.frame
+                        frame.origin.x += (frame.width - size.width) / 2
+                        frame.origin.y += (frame.height - size.height) / 2
+                        frame.size = size
+                        if let screen = panel.screen ?? NSScreen.main {
+                            frame.origin.x = max(screen.visibleFrame.minX, min(frame.origin.x, screen.visibleFrame.maxX - size.width))
+                            frame.origin.y = max(screen.visibleFrame.minY, min(frame.origin.y, screen.visibleFrame.maxY - size.height))
+                        }
+                        panel.setFrame(frame, display: true)
+                    }
+                }
             } else if action == "pauseChanged", let paused = data["paused"] as? Bool {
                 pauseItem.state = paused ? .on : .off
             } else if action == "dialogClosed" {
