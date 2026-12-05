@@ -2,10 +2,12 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { resolve } from 'node:path'
 import { DEMO, validateJourney } from '../engine.js'
+import { buildMurmuration } from './build-murmuration.mjs'
 
 export const root = fileURLToPath(new URL('../', import.meta.url))
 
 export async function build() {
+  await buildMurmuration(root)
   const [template, css, engine, renderer, app] = await Promise.all(
     ['index.html', 'style.css', 'engine.js', 'light-renderer.js', 'app.js'].map((name) => readFile(resolve(root, name), 'utf8')),
   )
